@@ -3,13 +3,14 @@
 ## Core Principles
 
 - Keep puzzle logic deterministic and UI-agnostic.
-- Separate domain rules from rendering and interaction state.
+- Separate domain rules from rendering, orchestration, and interaction state.
 - Build testable modules first, then compose through React UI.
+- Keep future backend/leaderboard integration optional behind stable domain interfaces.
 
 ## Module Boundaries
 
 - `src/core`
-  - Game domain primitives and rules engine.
+  - Pure game domain primitives and rules engine.
   - Grid model primitives:
     - `TileState`: `hidden | revealed | flagged`
     - `Tile`: board coordinate + transmitter/signal/state metadata
@@ -32,7 +33,16 @@
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
 
-## Data Flow
+## Planned Expansion
+
+- `src/rendering` (or Canvas-focused submodule under `src/ui`)
+  - Canvas 2D draw pipeline driven by immutable state snapshots.
+- `src/solver`
+  - Deterministic puzzle validation and hint-generation utilities.
+- `src/generator`
+  - Solvable puzzle synthesis with difficulty constraints and optional seeded reproducibility.
+
+## Data Flow (Target)
 
 1. UI emits player intent.
 2. State layer routes intent to game/core modules.

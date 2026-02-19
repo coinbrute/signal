@@ -2,11 +2,17 @@
 
 ## 2026-02-19
 
-- Initialized local `signal` git repository.
-- Created React + Vite + TypeScript project scaffold.
+- Initialized local git repository and established feature-branch workflow.
+- Implemented initial core puzzle engine:
+  - board creation and validation
+  - transmitter/blocker placement constraints
+  - signal propagation in cardinal directions
+  - reveal/flag interactions and win/loss evaluation
+- Added automated engine tests and validated passing runs.
+- Scaffolded React + Vite + TypeScript project.
 - Configured Vitest test runner.
 - Added ESLint and Prettier configuration.
-- Created requested source folder layout and `docs/`, `tests/` directories.
-- Added initial smoke test to validate test execution.
+- Created source folder layout and `docs/`, `tests/` directories.
+- Added initial Vitest smoke test.
 - Implemented core grid model (`Board`, `Tile`, `TileState`) with board creation and tile access/update helpers.
 - Added core grid model tests for board creation, tile access, and bounds validation.

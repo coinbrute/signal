@@ -1,9 +1,21 @@
 # TODO
 
-- [ ] Implement core reveal/flag interaction loop in `src/core`.
-- [ ] Add Canvas 2D board renderer in `src/ui`.
-- [ ] Introduce Zustand store in `src/state`.
-- [ ] Implement puzzle generator in `src/generator`.
-- [ ] Implement puzzle solver in `src/solver`.
-- [ ] Add difficulty tiers and balancing.
-- [ ] Add richer automated tests for core game rules.
+## Phase Roadmap
+
+- [x] 1. Core grid engine
+- [x] 2. Grid model primitives (`Board`, `Tile`, `TileState`)
+- [ ] 3. Signal propagation module refinement + edge-case suite
+- [ ] 4. Reveal mechanics UX rules (chording, safe-open helpers, mistakes handling)
+- [ ] 5. Puzzle generator
+- [ ] 6. Solver for puzzle validation
+- [ ] 7. UI (React + Canvas 2D + state store)
+- [ ] 8. Difficulty scaling system
+- [ ] 9. Leaderboard-ready architecture (local abstractions, no backend yet)
+
+## Immediate Next Tasks
+
+- [ ] Add `placeTransmitters(board, positions)` to core signal engine.
+- [ ] Add deterministic `computeSignals(board)` implementation.
+- [ ] Add propagation-stopping hooks for future blocker tiles.
+- [ ] Integrate core engine modules with state orchestration.
+- [ ] Expand automated tests for signal overlap and propagation boundaries.

@@ -61,3 +61,12 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (4/4 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (duplicate file cleanup)
+
+- Audited duplicate files suffixed with ` 2` and compared each against canonical files.
+- Decision:
+  - Keep canonical files for all code/config paths.
+  - Merge useful doc details from duplicate versions into canonical `ARCHITECTURE.md`, `COMPLETED.md`, and `TODO.md`.
+  - Keep canonical `package-lock.json` (duplicate lockfile had no dependency tree data).
+- Removed all duplicate `* 2*` files after merge decisions.

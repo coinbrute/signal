@@ -1,9 +1,9 @@
 :root {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #102020;
-  background: linear-gradient(140deg, #ecf4f7, #d6efe8);
+  color: #0c1c1f;
+  background: linear-gradient(145deg, #e8f4f7 0%, #cde6e7 60%, #b0d3cc 100%);
 }
 
 * {
@@ -17,20 +17,79 @@ body {
 
 .app-shell {
   margin: 0 auto;
-  max-width: 800px;
+  max-width: 740px;
   padding: 3rem 1.25rem;
 }
 
-h1 {
-  margin-top: 0;
+.header h1 {
+  margin: 0;
   font-size: 2.25rem;
   letter-spacing: 0.08em;
 }
 
-.status-card {
-  margin-top: 2rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid #95b8bd;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.68);
+.header p {
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.restart-btn {
+  border: 1px solid #2f656f;
+  background: #f2fbfd;
+  color: #12363d;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.restart-btn:hover {
+  background: #dff2f7;
+}
+
+.grid-board {
+  display: grid;
+  gap: 0.3rem;
+  width: min(100%, 520px);
+}
+
+.tile {
+  aspect-ratio: 1 / 1;
+  border: 1px solid #87a9b0;
+  border-radius: 0.25rem;
+  background: #f8fdff;
+  color: #103840;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tile:hover {
+  background: #e8f5f9;
+}
+
+.tile-revealed {
+  background: #d6ebf2;
+}
+
+.tile-flagged {
+  color: #8c1d1d;
+  background: #fbe6e6;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .grid-board {
+    width: 100%;
+  }
 }

@@ -12,6 +12,7 @@ export interface Tile {
 export interface Board {
   width: number;
   height: number;
+  status: "in-progress" | "won" | "lost";
   tiles: Tile[];
 }
 
@@ -51,6 +52,7 @@ export function createEmptyBoard(width: number, height: number): Board {
   return {
     width,
     height,
+    status: "in-progress",
     tiles
   };
 }

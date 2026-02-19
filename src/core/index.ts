@@ -14,3 +14,6 @@ export type { Board, Tile, TileState } from "./gridModel";
 
 export { computeSignals, placeTransmitters } from "./signalEngine";
 export type { Position } from "./signalEngine";
+
+export { checkWin, flagTile, revealTile as revealBoardTile } from "./gameLogic";
+export type { RevealTileResult } from "./gameLogic";

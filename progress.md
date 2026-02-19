@@ -1,0 +1,29 @@
+Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game with strict git workflow, tests for every feature, and continuously maintained docs (TODO.md, COMPLETED.md, ARCHITECTURE.md), progressing phase-by-phase with confirmation after each major phase.
+
+## 2026-02-19
+
+- Initialized git repository with `main` default branch.
+- Created feature branch: `codex/phase-1-core-engine`.
+- Network limitation found: cannot reach `registry.npmjs.org`, so package bootstrap via `npm create vite` failed.
+- Implemented phase-1 core puzzle engine as a pure TypeScript module:
+  - grid construction
+  - blockers and transmitter validation
+  - signal propagation across cardinal directions
+  - reveal and flag interactions
+  - win/loss mechanics
+- Added automated tests covering:
+  - signal propagation behavior and overlap
+  - blocker stopping rules
+  - reveal outcomes
+  - flag/win edge cases
+- Test run: `npm test` passed (8/8 tests).
+- Updated baseline docs (`README.md`, `TODO.md`, `COMPLETED.md`, `ARCHITECTURE.md`).
+
+## TODO for next phase
+
+- Add React + Canvas shell (manual scaffold if network remains blocked).
+- Integrate engine with Zustand store.
+- Expose deterministic browser-test hooks:
+  - `window.render_game_to_text`
+  - `window.advanceTime(ms)`
+- Add browser automation loop with skill client once UI is present.

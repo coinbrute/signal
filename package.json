@@ -1,0 +1,12 @@
+{
+  "name": "signal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SIGNAL grid deduction puzzle game",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/engine/*.test.js",
+    "test:watch": "npm run build && node --test --watch tests/engine/*.test.js"
+  }
+}

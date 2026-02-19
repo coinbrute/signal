@@ -20,3 +20,8 @@
   - `placeTransmitters(board, positions)`
   - `computeSignals(board)`
 - Added signal-engine tests for center/edge propagation, overlap, blocker stopping, and deterministic output.
+- Implemented board game-logic utilities:
+  - `revealTile(board, x, y)`
+  - `flagTile(board, x, y)`
+  - `checkWin(board)`
+- Added game-logic tests for safe reveal, transmitter reveal (game over), win detection, and flag correctness.

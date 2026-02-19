@@ -19,6 +19,10 @@
     - `createEmptyBoard(width, height)`
     - `getTile(board, x, y)`
     - `setTile(board, tile)`
+  - Gameplay APIs:
+    - `revealTile(board, x, y)`
+    - `flagTile(board, x, y)`
+    - `checkWin(board)`
   - Signal propagation, reveal/flag logic, win/loss checks.
 - `src/game`
   - Session orchestration and game flow coordination.
@@ -69,10 +73,26 @@ The core signal engine is intentionally deterministic and immutable:
 
 Given the same board state and transmitter positions, output signal counts are always identical.
 
+## Reveal / Flag Rules
+
+- `revealTile(board, x, y)`:
+  - Ignores reveal attempts once board status is no longer `in-progress`.
+  - Ignores reveal attempts on flagged or already-revealed tiles.
+  - Revealing a transmitter marks board status as `lost` and returns a `game-over` outcome.
+  - Revealing a safe tile returns `safe` plus the tile's `signalCount`.
+- `flagTile(board, x, y)`:
+  - Toggles between `hidden` and `flagged`.
+  - Cannot flag revealed tiles.
+  - No-ops once the board is no longer `in-progress`.
+- `checkWin(board)`:
+  - Returns true only when every transmitter is flagged and no non-transmitter tile is flagged.
+  - Always returns false after a loss state.
+
 ## Testing Strategy
 
 - Unit tests for core logic and solver/generator behavior.
 - Grid model tests explicitly validate board creation, tile access, and bounds validation.
 - Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
+- Game logic tests cover safe reveal, transmitter reveal, win detection, and flag correctness.
 - UI tests for component behavior and player interactions.
 - End-to-end checks after gameplay loop integration.

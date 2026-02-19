@@ -88,3 +88,21 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (9/9 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (game logic)
+
+- Created branch `codex/feature/game-logic`.
+- Implemented `src/core/gameLogic.ts`:
+  - `revealTile(board, x, y)`
+  - `flagTile(board, x, y)`
+  - `checkWin(board)`
+- Added board-level status tracking (`in-progress`, `won`, `lost`) in `Board`.
+- Added tests in `tests/core/gameLogic.test.ts` covering:
+  - safe reveal
+  - transmitter reveal / game-over behavior
+  - win detection
+  - flag correctness
+- Updated `ARCHITECTURE.md`, `TODO.md`, and `COMPLETED.md` for game-logic phase.
+- Validation:
+  - `npm test` passed (13/13 tests).
+  - `npm run lint` passed.

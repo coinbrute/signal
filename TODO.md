@@ -4,7 +4,7 @@
 
 - [x] 1. Core grid engine
 - [x] 2. Grid model primitives (`Board`, `Tile`, `TileState`)
-- [ ] 3. Signal propagation module refinement + edge-case suite
+- [x] 3. Signal propagation module refinement + edge-case suite
 - [ ] 4. Reveal mechanics UX rules (chording, safe-open helpers, mistakes handling)
 - [ ] 5. Puzzle generator
 - [ ] 6. Solver for puzzle validation
@@ -17,5 +17,7 @@
 - [x] Add `placeTransmitters(board, positions)` to core signal engine.
 - [x] Add deterministic `computeSignals(board)` implementation.
 - [x] Add propagation-stopping hooks for future blocker tiles.
+- [x] Add core `revealTile`, `flagTile`, and `checkWin` board logic.
+- [x] Add automated game logic tests for safe reveal, loss reveal, win, and flag correctness.
 - [ ] Integrate core engine modules with state orchestration.
-- [ ] Expand automated tests for signal overlap and propagation boundaries.
+- [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).

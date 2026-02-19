@@ -4,6 +4,7 @@ export interface Tile {
   x: number;
   y: number;
   hasTransmitter: boolean;
+  isBlocker: boolean;
   signalCount: number;
   state: TileState;
 }
@@ -40,6 +41,7 @@ export function createEmptyBoard(width: number, height: number): Board {
         x,
         y,
         hasTransmitter: false,
+        isBlocker: false,
         signalCount: 0,
         state: "hidden"
       });

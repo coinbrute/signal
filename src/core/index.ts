@@ -11,3 +11,6 @@ export type { CellState, Coord, GameConfig, GameState, GameStatus, GridSize, Rev
 
 export { createEmptyBoard, getTile, setTile } from "./gridModel";
 export type { Board, Tile, TileState } from "./gridModel";
+
+export { computeSignals, placeTransmitters } from "./signalEngine";
+export type { Position } from "./signalEngine";

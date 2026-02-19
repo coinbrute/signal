@@ -42,3 +42,22 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `src/state`
 - Added `docs/README.md` and initial Vitest smoke test.
 - Updated `README.md`, `ARCHITECTURE.md`, `TODO.md`, and `COMPLETED.md`.
+
+## 2026-02-19 (grid model)
+
+- Created branch `codex/feature/grid-model`.
+- Added `src/core/gridModel.ts` with:
+  - `TileState` (`hidden | revealed | flagged`)
+  - `Tile`
+  - `Board`
+  - `createEmptyBoard(width, height)`
+  - `getTile(board, x, y)`
+  - `setTile(board, tile)`
+- Added tests in `tests/core/gridModel.test.ts` for:
+  - board creation
+  - tile access and set behavior
+  - bounds validation
+- Updated `ARCHITECTURE.md` and `COMPLETED.md`.
+- Validation:
+  - `npm test` passed (4/4 tests).
+  - `npm run lint` passed.

@@ -8,3 +8,5 @@
 - Added ESLint and Prettier configuration.
 - Created requested source folder layout and `docs/`, `tests/` directories.
 - Added initial smoke test to validate test execution.
+- Implemented core grid model (`Board`, `Tile`, `TileState`) with board creation and tile access/update helpers.
+- Added core grid model tests for board creation, tile access, and bounds validation.

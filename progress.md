@@ -27,3 +27,18 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `window.render_game_to_text`
   - `window.advanceTime(ms)`
 - Add browser automation loop with skill client once UI is present.
+
+## 2026-02-19 (project init refresh)
+
+- Created branch `codex/feature/project-init` for repository initialization updates.
+- Upgraded scaffold to React + Vite + TypeScript with Vitest, ESLint, and Prettier config.
+- Restructured source tree to requested module layout:
+  - `src/core`
+  - `src/game`
+  - `src/generator`
+  - `src/solver`
+  - `src/ui`
+  - `src/hooks`
+  - `src/state`
+- Added `docs/README.md` and initial Vitest smoke test.
+- Updated `README.md`, `ARCHITECTURE.md`, `TODO.md`, and `COMPLETED.md`.

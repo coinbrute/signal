@@ -12,6 +12,7 @@ describe("gridModel", () => {
       x: 0,
       y: 0,
       hasTransmitter: false,
+      isBlocker: false,
       signalCount: 0,
       state: "hidden"
     });
@@ -19,6 +20,7 @@ describe("gridModel", () => {
       x: 2,
       y: 1,
       hasTransmitter: false,
+      isBlocker: false,
       signalCount: 0,
       state: "hidden"
     });
@@ -35,6 +37,7 @@ describe("gridModel", () => {
     const updatedBoard = setTile(board, {
       ...target,
       hasTransmitter: true,
+      isBlocker: false,
       signalCount: 2,
       state: "flagged"
     });
@@ -43,6 +46,7 @@ describe("gridModel", () => {
       x: 2,
       y: 3,
       hasTransmitter: true,
+      isBlocker: false,
       signalCount: 2,
       state: "flagged"
     });
@@ -50,6 +54,7 @@ describe("gridModel", () => {
       x: 2,
       y: 3,
       hasTransmitter: false,
+      isBlocker: false,
       signalCount: 0,
       state: "hidden"
     });
@@ -65,6 +70,7 @@ describe("gridModel", () => {
         x: 0,
         y: 3,
         hasTransmitter: false,
+        isBlocker: false,
         signalCount: 0,
         state: "hidden"
       })

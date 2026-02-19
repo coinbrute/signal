@@ -21,3 +21,5 @@
 - [x] Add automated game logic tests for safe reveal, loss reveal, win, and flag correctness.
 - [ ] Integrate core engine modules with state orchestration.
 - [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).
+- [ ] Replace div-grid renderer with Canvas 2D implementation.
+- [ ] Move UI state into Zustand store.

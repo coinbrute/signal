@@ -106,3 +106,28 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (13/13 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (ui grid)
+
+- Created branch `codex/feature/ui-grid`.
+- Implemented `src/ui/GridGame.tsx` and wired `App` to render it.
+- Added UI behaviors:
+  - div-grid board rendering
+  - left-click reveal
+  - right-click flag
+  - signal number display for revealed safe tiles
+  - game over/win messaging
+  - restart button
+- Added deterministic text hooks for browser automation:
+  - `window.render_game_to_text`
+  - `window.advanceTime`
+- Added component tests in `tests/ui/GridGame.test.tsx` covering:
+  - render
+  - safe reveal
+  - transmitter reveal
+  - flag correctness
+  - win + restart flow
+- Installed `playwright` dev dependency to support the web-game skill client.
+- Validation:
+  - `npm test` passed (18/18 tests).
+  - `npm run lint` passed.

@@ -25,3 +25,11 @@
   - `flagTile(board, x, y)`
   - `checkWin(board)`
 - Added game-logic tests for safe reveal, transmitter reveal (game over), win detection, and flag correctness.
+- Implemented initial React UI grid:
+  - render grid board
+  - left click reveal
+  - right click flag
+  - signal number display
+  - game over / win status messaging
+  - restart button
+- Added UI component tests for rendering, reveal behavior, flagging correctness, win detection, and restart.

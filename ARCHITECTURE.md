@@ -33,7 +33,8 @@
 - `src/state`
   - App-level state management (planned: Zustand).
 - `src/ui`
-  - React components and Canvas rendering layer.
+  - React components and rendering layer.
+  - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart loop.
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
 
@@ -53,6 +54,24 @@
 3. Core computes deterministic results.
 4. State publishes updated snapshot.
 5. UI + Canvas render the new state.
+
+## UI Grid Baseline
+
+- `GridGame` initializes a deterministic board by composing:
+  - `createEmptyBoard`
+  - `placeTransmitters`
+  - `computeSignals`
+- Tile interactions:
+  - Left click: `revealTile(board, x, y)`
+  - Right click: `flagTile(board, x, y)`
+- Status updates:
+  - `lost` on transmitter reveal.
+  - `won` when `checkWin(board)` is true after reveal/flag actions.
+- UX feedback:
+  - Revealed tiles show signal numbers.
+  - Flagged tiles show `F`.
+  - Triggered transmitters show `X`.
+  - Restart creates a fresh deterministic board.
 
 ## Signal Propagation Algorithm
 

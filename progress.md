@@ -70,3 +70,21 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - Merge useful doc details from duplicate versions into canonical `ARCHITECTURE.md`, `COMPLETED.md`, and `TODO.md`.
   - Keep canonical `package-lock.json` (duplicate lockfile had no dependency tree data).
 - Removed all duplicate `* 2*` files after merge decisions.
+
+## 2026-02-19 (signal engine)
+
+- Created branch `codex/feature/signal-engine`.
+- Implemented `src/core/signalEngine.ts`:
+  - `placeTransmitters(board, positions)`
+  - `computeSignals(board)`
+- Added blocker placeholder support in `Tile` via `isBlocker`.
+- Added tests in `tests/core/signalEngine.test.ts` for:
+  - single transmitter center
+  - edge transmitter
+  - multiple overlap
+  - propagation stopping at blocker
+  - deterministic repeatability
+- Updated `ARCHITECTURE.md` with propagation algorithm details.
+- Validation:
+  - `npm test` passed (9/9 tests).
+  - `npm run lint` passed.

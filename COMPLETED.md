@@ -16,3 +16,7 @@
 - Added initial Vitest smoke test.
 - Implemented core grid model (`Board`, `Tile`, `TileState`) with board creation and tile access/update helpers.
 - Added core grid model tests for board creation, tile access, and bounds validation.
+- Implemented core signal engine utilities:
+  - `placeTransmitters(board, positions)`
+  - `computeSignals(board)`
+- Added signal-engine tests for center/edge propagation, overlap, blocker stopping, and deterministic output.

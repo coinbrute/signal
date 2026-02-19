@@ -50,9 +50,29 @@
 4. State publishes updated snapshot.
 5. UI + Canvas render the new state.
 
+## Signal Propagation Algorithm
+
+The core signal engine is intentionally deterministic and immutable:
+
+1. `placeTransmitters(board, positions)`:
+   - Clones board tiles.
+   - Clears `hasTransmitter` on all tiles.
+   - Applies provided transmitter coordinates in-order with bounds validation.
+2. `computeSignals(board)`:
+   - Clones board tiles and resets all `signalCount` values to `0`.
+   - Iterates board in stable row-major order (`y` then `x`).
+   - For each transmitter tile, traces 4 cardinal rays.
+   - Each ray advances tile-by-tile until:
+     - board edge, or
+     - a blocker tile (`isBlocker`) placeholder used for future obstacle features.
+   - Non-blocker tiles traversed by a ray increment `signalCount` by `1`.
+
+Given the same board state and transmitter positions, output signal counts are always identical.
+
 ## Testing Strategy
 
 - Unit tests for core logic and solver/generator behavior.
 - Grid model tests explicitly validate board creation, tile access, and bounds validation.
+- Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
 - UI tests for component behavior and player interactions.
 - End-to-end checks after gameplay loop integration.

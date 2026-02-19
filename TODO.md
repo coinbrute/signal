@@ -14,8 +14,8 @@
 
 ## Immediate Next Tasks
 
-- [ ] Add `placeTransmitters(board, positions)` to core signal engine.
-- [ ] Add deterministic `computeSignals(board)` implementation.
-- [ ] Add propagation-stopping hooks for future blocker tiles.
+- [x] Add `placeTransmitters(board, positions)` to core signal engine.
+- [x] Add deterministic `computeSignals(board)` implementation.
+- [x] Add propagation-stopping hooks for future blocker tiles.
 - [ ] Integrate core engine modules with state orchestration.
 - [ ] Expand automated tests for signal overlap and propagation boundaries.

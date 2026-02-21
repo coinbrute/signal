@@ -2,6 +2,7 @@ import { MouseEvent, useEffect, useMemo, useState } from "react";
 import { Board, createEmptyBoard, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { computeSignals, placeTransmitters, Position } from "../core/signalEngine";
+import { useGameTimer } from "../hooks/useGameTimer";
 
 const BOARD_WIDTH = 6;
 const BOARD_HEIGHT = 6;
@@ -34,6 +35,9 @@ function markWonIfComplete(board: Board): Board {
 
 export function GridGame() {
   const [board, setBoard] = useState<Board>(() => buildInitialBoard());
+  const [moves, setMoves] = useState(0);
+  const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
+  const { elapsedSeconds, resetTimer } = useGameTimer(board.status === "in-progress");
 
   const statusText = useMemo(() => {
     if (board.status === "lost") {
@@ -47,10 +51,20 @@ export function GridGame() {
     return "In Progress";
   }, [board.status]);
 
+  const celebrationText = useMemo(() => {
+    if (board.status === "won") {
+      return "Signal lock acquired.";
+    }
+
+    return "";
+  }, [board.status]);
+
   useEffect(() => {
     const payload = {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
+      timerSeconds: elapsedSeconds,
+      moves,
       board: { width: board.width, height: board.height },
       transmitters: board.tiles
         .filter((tile) => tile.hasTransmitter)
@@ -71,20 +85,38 @@ export function GridGame() {
 
     gameWindow.render_game_to_text = () => JSON.stringify(payload);
     gameWindow.advanceTime = () => undefined;
-  }, [board]);
+  }, [board, elapsedSeconds, moves]);
 
   function handleReveal(x: number, y: number): void {
+    const tileBefore = getTile(board, x, y);
     const result = revealTile(board, x, y);
-    setBoard(markWonIfComplete(result.board));
+    const nextBoard = markWonIfComplete(result.board);
+    setBoard(nextBoard);
+
+    const tileAfter = getTile(nextBoard, x, y);
+    if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
+      setMoves((value) => value + 1);
+    }
   }
 
   function handleFlag(event: MouseEvent<HTMLButtonElement>, x: number, y: number): void {
     event.preventDefault();
-    setBoard((current) => markWonIfComplete(flagTile(current, x, y)));
+    setBoard((current) => {
+      const currentTile = getTile(current, x, y);
+      const next = markWonIfComplete(flagTile(current, x, y));
+      const nextTile = getTile(next, x, y);
+      if (currentTile.state !== nextTile.state || current.status !== next.status) {
+        setMoves((value) => value + 1);
+      }
+      return next;
+    });
   }
 
   function handleRestart(): void {
     setBoard(buildInitialBoard());
+    setMoves(0);
+    resetTimer();
+    setHoveredTileKey(null);
   }
 
   return (
@@ -95,10 +127,22 @@ export function GridGame() {
       </header>
       <section className="status-row">
         <strong data-testid="status-text">{statusText}</strong>
-        <button type="button" className="restart-btn" onClick={handleRestart}>
-          Restart
-        </button>
+        <div className="meta-row">
+          <span data-testid="timer-text">Time: {elapsedSeconds}s</span>
+          <span data-testid="moves-text">Moves: {moves}</span>
+          <button type="button" className="restart-btn" onClick={handleRestart}>
+            Restart
+          </button>
+        </div>
       </section>
+      {board.status === "won" ? (
+        <section className="celebration" data-testid="win-celebration">
+          <div className="celebration-text">{celebrationText}</div>
+          <div className="celebration-sparkles" aria-hidden>
+            * * * * *
+          </div>
+        </section>
+      ) : null}
       <section
         className="grid-board"
         style={{ gridTemplateColumns: `repeat(${board.width}, minmax(0, 1fr))` }}
@@ -111,24 +155,31 @@ export function GridGame() {
 
           let label = "";
           if (isFlagged) {
-            label = "F";
+            label = "⚑";
           } else if (isRevealed && boardTile.hasTransmitter) {
             label = "X";
           } else if (isRevealed) {
             label = String(boardTile.signalCount);
           }
 
+          const key = `${tile.x}-${tile.y}`;
+          const isHovered = hoveredTileKey === key;
+
           return (
             <button
-              key={`${tile.x}-${tile.y}`}
+              key={key}
               type="button"
-              data-testid={`tile-${tile.x}-${tile.y}`}
-              aria-label={`tile-${tile.x}-${tile.y}`}
-              className={`tile ${isRevealed ? "tile-revealed" : ""} ${isFlagged ? "tile-flagged" : ""}`}
+              data-testid={`tile-${key}`}
+              aria-label={`tile-${key}`}
+              className={`tile ${isRevealed ? "tile-revealed" : ""} ${isFlagged ? "tile-flagged" : ""} ${
+                isHovered ? "tile-hovered" : ""
+              }`}
               onClick={() => handleReveal(tile.x, tile.y)}
               onContextMenu={(event) => handleFlag(event, tile.x, tile.y)}
+              onMouseEnter={() => setHoveredTileKey(key)}
+              onMouseLeave={() => setHoveredTileKey(null)}
             >
-              {label}
+              {isFlagged ? <span className="flag-icon">{label}</span> : label}
             </button>
           );
         })}

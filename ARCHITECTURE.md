@@ -60,6 +60,8 @@
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
   - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
+  - `useTheme()` for persisted theme mode + root data-attribute synchronization.
+  - `useSoundEffects()` for optional client-side SFX playback and mute persistence.
 
 ## Planned Expansion
 
@@ -181,6 +183,32 @@
   - `endlessScore`
   - `lastRoundScore`
 
+## Release-Prep UX Layer
+
+- Responsive UI:
+  - control clusters wrap into compact rows for narrow widths
+  - tighter spacing and tile sizing at small breakpoints
+  - full-width grid behavior retained on mobile
+- Theme toggle:
+  - root-level CSS variable system
+  - `mist` and `night` themes switched via `data-theme` attribute
+  - persisted theme preference through `useTheme()`
+- Sound effects:
+  - synthesized Web Audio cues for reveal, flag, win/loss, hints, and UI actions
+  - runtime mute toggle via `useSoundEffects()`
+  - storage-safe persistence fallback for restricted environments
+
+## Production Build Config
+
+- Vite release build now specifies:
+  - `target: es2020`
+  - explicit chunking (`react` vendor split)
+  - hashed asset naming
+  - chunk size warning threshold tuning
+- Added release script:
+  - `npm run build:release`
+  - executes lint + full tests + benchmarks + production build
+
 ## Signal Propagation Algorithm
 
 The core signal engine is intentionally deterministic and immutable:
@@ -296,4 +324,8 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
   - score formula behavior (time/hints/accuracy effects)
   - automatic next-puzzle generation after win
   - hint usage tracking in endless sessions
+- Release-prep tests validate:
+  - theme hook state + root attribute updates
+  - sound-effects hook enable/disable behavior
+  - UI theme/sound toggle rendering and payload state
 - End-to-end checks after gameplay loop integration.

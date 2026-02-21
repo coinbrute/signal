@@ -314,3 +314,38 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test` passed (49/49 tests)
   - `npm run bench` passed (2/2 benchmark tests)
   - `npm run lint` passed
+
+## 2026-02-21 (release prep)
+
+- Created branch `codex/feature/release-prep`.
+- Added theme support:
+  - `src/hooks/useTheme.ts`
+  - root `data-theme` synchronization
+  - persisted theme preference when storage APIs are available
+- Added sound effects support:
+  - `src/hooks/useSoundEffects.ts`
+  - synthesized Web Audio patterns for key gameplay/UI actions
+  - runtime mute toggle and defensive storage handling
+- Integrated theme/sound controls into `src/ui/GridGame.tsx`:
+  - `Theme` toggle button
+  - `Sound` toggle button
+  - action sound triggers (reveal/flag/win/lose/hint/advance/ui)
+- Updated styles in `src/styles.css`:
+  - CSS variable-driven theming
+  - responsive layout refinements for narrow/mobile widths
+- Added production build configuration updates:
+  - Vite build chunking/hash/target policy in `vite.config.ts`
+  - release pipeline script in `package.json` (`build:release`)
+- Added tests:
+  - `tests/hooks/useTheme.test.tsx`
+  - `tests/hooks/useSoundEffects.test.tsx`
+  - extended `tests/ui/GridGame.test.tsx` for theme/sound controls
+- Browser validation:
+  - artifacts in `output/web-game-release-prep-theme/`
+  - artifacts in `output/web-game-release-prep-sound/`
+  - verified theme and sound toggle state in `render_game_to_text`
+- Validation:
+  - `npm test` passed (54/54 tests)
+  - `npm run bench` passed (2/2 benchmark tests)
+  - `npm run lint` passed
+  - `npm run build` passed

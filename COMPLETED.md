@@ -104,3 +104,12 @@
   - score formula behavior
   - endless auto-advance flow
   - hints-used tracking
+- Added release-prep updates:
+  - responsive layout refinements for compact viewports
+  - theme toggle (`Mist` / `Night`) with persisted preference
+  - synthesized sound effects with runtime mute toggle
+  - production build hardening in Vite (target/chunking/hash output)
+- Added release-prep tests for:
+  - theme hook behavior
+  - sound-effects hook behavior
+  - UI theme/sound toggle integration

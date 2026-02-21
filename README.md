@@ -1,13 +1,30 @@
 # SIGNAL
 
-SIGNAL is a grid deduction puzzle game. Hidden transmitters are placed on a grid, and each revealed
-safe tile displays how many signal lines pass through it. Signals travel in straight lines
-(up/down/left/right) until they hit blockers or the board edge.
+SIGNAL is a deterministic grid deduction puzzle game. Hidden transmitters are placed on a board, and each revealed safe tile shows how many signal lines pass through it. Signals propagate in cardinal directions until they hit a blocker or the board edge.
 
 ## Goal
 
 - Win by correctly flagging all transmitter locations.
 - Lose by revealing a tile that contains a transmitter.
+
+## Current Gameplay Features
+
+- Difficulty presets: `Easy`, `Medium`, `Hard`, `Expert`.
+- Play modes: `Classic` and `Endless` (with cumulative round scoring).
+- Shareable puzzle codes: `S1-<difficulty>-<seedBase36>`.
+- URL-based and in-app puzzle code loading.
+- Canvas board renderer with directional beam overlays.
+- Mouse controls:
+  - Left click reveal
+  - Right click flag
+- Keyboard controls:
+  - Arrow keys move selected tile
+  - `Enter` / `Space` reveal selected tile
+  - `F` flag selected tile
+  - `H` hint
+  - `R` restart
+- Theme and sound toggles with persistent preferences.
+- Reduced-motion and reduced-audio-aware defaults.
 
 ## Stack
 
@@ -19,7 +36,9 @@ safe tile displays how many signal lines pass through it. Signals travel in stra
 
 - `npm run dev` start local dev server
 - `npm run build` run TypeScript build checks and create production build
+- `npm run build:release` run lint + tests + benchmarks + production build
 - `npm run test` run Vitest suite
+- `npm run bench` run performance benchmark tests
 - `npm run lint` run ESLint
 - `npm run format` apply Prettier formatting
 
@@ -31,6 +50,6 @@ safe tile displays how many signal lines pass through it. Signals travel in stra
 - `src/solver` validation/solver logic
 - `src/ui` React UI and Canvas integration
 - `src/hooks` reusable React hooks
-- `src/state` global state management
+- `src/state` state-module placeholder (planned centralization target)
 - `docs` supporting project docs
 - `tests` automated tests

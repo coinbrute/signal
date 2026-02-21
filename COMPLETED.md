@@ -183,3 +183,13 @@
   - `tests/hooks/useReducedMotionPreference.test.tsx`
   - `tests/hooks/useSoundEffects.test.tsx`
   - updated `tests/ui/GridGame.test.tsx` preference coverage
+- Completed non-gameplay UI composition refactor in `GridGame`:
+  - extracted header/control UI into a dedicated `GameHeader` presentation component
+  - retained existing gameplay orchestration behavior while improving UI maintainability
+- Refreshed `README.md` for current feature surface:
+  - gameplay mode/controls summary
+  - puzzle-code load/share documentation
+  - updated script list (`bench`, `build:release`)
+- Ran full validation after v1.2.0 scope implementation:
+  - `npm run test` passed (89/89 tests)
+  - `npm run bench` passed (2/2 tests)

@@ -561,3 +561,18 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm run test -- tests/hooks/useReducedMotionPreference.test.tsx tests/hooks/useSoundEffects.test.tsx tests/ui/GridGame.test.tsx tests/ui/components/BoardCanvas.test.tsx` passed (27/27 tests)
   - Playwright client validation artifacts: `output/web-game-v1-2-reduced-pref/`
+
+## 2026-02-21 (v1.2.0 task: non-gameplay UI refactor + docs refresh)
+
+- Refactored `GridGame` presentation structure:
+  - extracted header/control UI into `GameHeader` to reduce top-level JSX complexity
+  - preserved all existing control IDs/test hooks and gameplay callbacks
+- Updated architecture docs for new UX details:
+  - manual in-app puzzle-code loading in share flow
+  - keyboard shortcuts and reduced-motion/reduced-audio behavior notes
+- Refreshed `README.md` for current shipped surface:
+  - modes, controls, accessibility defaults, and updated script list
+- Playwright validation artifacts: `output/web-game-v1-2-ui-refactor/`
+- Full validation:
+  - `npm run test` passed (89/89 tests)
+  - `npm run bench` passed (2/2 tests)

@@ -84,6 +84,7 @@
   - Reusable React hooks for controls, timing, and state bindings.
   - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
   - `useTheme()` for persisted theme mode + root data-attribute synchronization.
+  - `useReducedMotionPreference()` for media-query driven reduced-motion behavior.
   - `useSoundEffects()` for optional client-side SFX playback and mute persistence.
 
 ## Planned Expansion
@@ -213,6 +214,7 @@
 - Share UX:
   - `Copy Link` button copies the fully qualified URL with current puzzle code
   - UI reports copy success or clipboard-unavailable status
+  - `Load Code` accepts puzzle codes directly in-app with explicit success/error feedback
 
 ## Endless Mode
 
@@ -253,6 +255,14 @@
   - synthesized Web Audio cues for reveal, flag, win/loss, hints, and UI actions
   - runtime mute toggle via `useSoundEffects()`
   - storage-safe persistence fallback for restricted environments
+  - default mute behavior follows reduced-motion preference when no explicit user override exists
+- Keyboard controls:
+  - board-level keyboard selection cursor
+  - arrow-key navigation and `Enter`/`Space` reveal
+  - `F` flag, `H` hint, `R` restart shortcuts
+- Reduced-motion behavior:
+  - celebration animation is disabled in reduced-motion mode
+  - canvas reveal flash animation is disabled in reduced-motion mode
 
 ## Production Build Config
 

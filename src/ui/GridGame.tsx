@@ -75,6 +75,137 @@ function markWonIfComplete(board: Board): Board {
   };
 }
 
+interface GameHeaderProps {
+  theme: "mist" | "night";
+  soundEnabled: boolean;
+  playMode: PlayMode;
+  onModeChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  difficultyKey: DifficultyPresetKey;
+  onDifficultyChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  activePreset: (typeof DIFFICULTY_PRESETS)[DifficultyPresetKey];
+  puzzleCode: string;
+  copyStatus: CopyStatus;
+  onCopyLink: () => Promise<void>;
+  manualCodeInput: string;
+  onManualCodeInputChange: (value: string) => void;
+  onManualCodeLoad: () => void;
+  puzzleLoadStatus: PuzzleLoadStatus;
+  puzzleLoadMessage: string;
+  onToggleTheme: () => void;
+  onToggleSound: () => void;
+}
+
+function GameHeader({
+  theme,
+  soundEnabled,
+  playMode,
+  onModeChange,
+  difficultyKey,
+  onDifficultyChange,
+  activePreset,
+  puzzleCode,
+  copyStatus,
+  onCopyLink,
+  manualCodeInput,
+  onManualCodeInputChange,
+  onManualCodeLoad,
+  puzzleLoadStatus,
+  puzzleLoadMessage,
+  onToggleTheme,
+  onToggleSound
+}: GameHeaderProps) {
+  return (
+    <header className="header">
+      <h1>SIGNAL</h1>
+      <p>Left click to reveal. Right click to flag suspected transmitters.</p>
+      <div className="release-controls">
+        <button type="button" className="theme-btn" data-testid="theme-toggle-btn" onClick={onToggleTheme}>
+          Theme: {theme === "mist" ? "Mist" : "Night"}
+        </button>
+        <button type="button" className="sound-btn" data-testid="sound-toggle-btn" onClick={onToggleSound}>
+          Sound: {soundEnabled ? "On" : "Off"}
+        </button>
+      </div>
+      <div className="mode-row">
+        <label htmlFor="mode-select">Mode:</label>
+        <select id="mode-select" data-testid="mode-select" value={playMode} onChange={onModeChange}>
+          <option value="classic">Classic</option>
+          <option value="endless">Endless</option>
+        </select>
+      </div>
+      <div className="difficulty-row">
+        <label htmlFor="difficulty-select">Difficulty:</label>
+        <select
+          id="difficulty-select"
+          data-testid="difficulty-select"
+          value={difficultyKey}
+          onChange={onDifficultyChange}
+        >
+          {DIFFICULTY_PRESET_ORDER.map((key) => (
+            <option key={key} value={key}>
+              {DIFFICULTY_PRESETS[key].label}
+            </option>
+          ))}
+        </select>
+        <span data-testid="difficulty-meta">
+          {activePreset.width}x{activePreset.height} | {activePreset.transmitters} transmitters | depth{" "}
+          {activePreset.deductionDepth}
+        </span>
+      </div>
+      <div className="share-row">
+        <span data-testid="puzzle-code">Code: {puzzleCode}</span>
+        <button type="button" className="share-btn" data-testid="copy-link-btn" onClick={onCopyLink}>
+          Copy Link
+        </button>
+        {copyStatus === "copied" ? (
+          <span className="share-status" data-testid="copy-link-status">
+            Copied
+          </span>
+        ) : null}
+        {copyStatus === "error" ? (
+          <span className="share-status share-status-error" data-testid="copy-link-status">
+            Clipboard unavailable
+          </span>
+        ) : null}
+      </div>
+      <div className="code-load-row">
+        <label htmlFor="manual-code-input">Load Code:</label>
+        <input
+          id="manual-code-input"
+          data-testid="manual-code-input"
+          type="text"
+          value={manualCodeInput}
+          onChange={(event) => onManualCodeInputChange(event.target.value)}
+          placeholder="S1-easy-ABC"
+          autoCapitalize="characters"
+          spellCheck={false}
+        />
+        <button
+          type="button"
+          className="share-btn"
+          data-testid="manual-code-load-btn"
+          onClick={onManualCodeLoad}
+        >
+          Load
+        </button>
+        {puzzleLoadStatus === "loaded" ? (
+          <span className="share-status" data-testid="manual-code-status">
+            {puzzleLoadMessage}
+          </span>
+        ) : null}
+        {puzzleLoadStatus === "error" ? (
+          <span className="share-status share-status-error" data-testid="manual-code-status">
+            {puzzleLoadMessage}
+          </span>
+        ) : null}
+      </div>
+      <p className="keyboard-help" id="keyboard-controls-hint" data-testid="keyboard-help">
+        Keyboard: Arrow keys move selection, Enter/Space reveal, F flag, H hint, R restart.
+      </p>
+    </header>
+  );
+}
+
 export function GridGame() {
   const [initialSelection] = useState<InitialSelection>(() => resolveInitialSelection());
   const [playMode, setPlayMode] = useState<PlayMode>("classic");
@@ -503,94 +634,25 @@ export function GridGame() {
 
   return (
     <main className="app-shell">
-      <header className="header">
-        <h1>SIGNAL</h1>
-        <p>Left click to reveal. Right click to flag suspected transmitters.</p>
-        <div className="release-controls">
-          <button type="button" className="theme-btn" data-testid="theme-toggle-btn" onClick={toggleTheme}>
-            Theme: {theme === "mist" ? "Mist" : "Night"}
-          </button>
-          <button type="button" className="sound-btn" data-testid="sound-toggle-btn" onClick={toggleSound}>
-            Sound: {soundEnabled ? "On" : "Off"}
-          </button>
-        </div>
-        <div className="mode-row">
-          <label htmlFor="mode-select">Mode:</label>
-          <select id="mode-select" data-testid="mode-select" value={playMode} onChange={handleModeChange}>
-            <option value="classic">Classic</option>
-            <option value="endless">Endless</option>
-          </select>
-        </div>
-        <div className="difficulty-row">
-          <label htmlFor="difficulty-select">Difficulty:</label>
-          <select
-            id="difficulty-select"
-            data-testid="difficulty-select"
-            value={difficultyKey}
-            onChange={handleDifficultyChange}
-          >
-            {DIFFICULTY_PRESET_ORDER.map((key) => (
-              <option key={key} value={key}>
-                {DIFFICULTY_PRESETS[key].label}
-              </option>
-            ))}
-          </select>
-          <span data-testid="difficulty-meta">
-            {activePreset.width}x{activePreset.height} | {activePreset.transmitters} transmitters | depth{" "}
-            {activePreset.deductionDepth}
-          </span>
-        </div>
-        <div className="share-row">
-          <span data-testid="puzzle-code">Code: {puzzleCode}</span>
-          <button type="button" className="share-btn" data-testid="copy-link-btn" onClick={handleCopyLink}>
-            Copy Link
-          </button>
-          {copyStatus === "copied" ? (
-            <span className="share-status" data-testid="copy-link-status">
-              Copied
-            </span>
-          ) : null}
-          {copyStatus === "error" ? (
-            <span className="share-status share-status-error" data-testid="copy-link-status">
-              Clipboard unavailable
-            </span>
-          ) : null}
-        </div>
-        <div className="code-load-row">
-          <label htmlFor="manual-code-input">Load Code:</label>
-          <input
-            id="manual-code-input"
-            data-testid="manual-code-input"
-            type="text"
-            value={manualCodeInput}
-            onChange={(event) => setManualCodeInput(event.target.value)}
-            placeholder="S1-easy-ABC"
-            autoCapitalize="characters"
-            spellCheck={false}
-          />
-          <button
-            type="button"
-            className="share-btn"
-            data-testid="manual-code-load-btn"
-            onClick={handleManualCodeLoad}
-          >
-            Load
-          </button>
-          {puzzleLoadStatus === "loaded" ? (
-            <span className="share-status" data-testid="manual-code-status">
-              {puzzleLoadMessage}
-            </span>
-          ) : null}
-          {puzzleLoadStatus === "error" ? (
-            <span className="share-status share-status-error" data-testid="manual-code-status">
-              {puzzleLoadMessage}
-            </span>
-          ) : null}
-        </div>
-        <p className="keyboard-help" id="keyboard-controls-hint" data-testid="keyboard-help">
-          Keyboard: Arrow keys move selection, Enter/Space reveal, F flag, H hint, R restart.
-        </p>
-      </header>
+      <GameHeader
+        theme={theme}
+        soundEnabled={soundEnabled}
+        playMode={playMode}
+        onModeChange={handleModeChange}
+        difficultyKey={difficultyKey}
+        onDifficultyChange={handleDifficultyChange}
+        activePreset={activePreset}
+        puzzleCode={puzzleCode}
+        copyStatus={copyStatus}
+        onCopyLink={handleCopyLink}
+        manualCodeInput={manualCodeInput}
+        onManualCodeInputChange={setManualCodeInput}
+        onManualCodeLoad={handleManualCodeLoad}
+        puzzleLoadStatus={puzzleLoadStatus}
+        puzzleLoadMessage={puzzleLoadMessage}
+        onToggleTheme={toggleTheme}
+        onToggleSound={toggleSound}
+      />
       {playMode === "endless" ? (
         <section className="endless-row" data-testid="endless-panel">
           <span data-testid="endless-round">Round: {endlessRound}</span>

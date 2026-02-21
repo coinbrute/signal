@@ -1,21 +1,56 @@
-import { MouseEvent, useEffect, useMemo, useState } from "react";
-import { Board, createEmptyBoard, getTile } from "../core/gridModel";
+import { ChangeEvent, MouseEvent, useEffect, useMemo, useState } from "react";
+import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
-import { computeSignals, placeTransmitters, Position } from "../core/signalEngine";
+import { DifficultyScore, generateBoardV2 } from "../generator/boardGenerator";
 import { useGameTimer } from "../hooks/useGameTimer";
+import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ORDER, DifficultyPresetKey } from "../game";
 
-const BOARD_WIDTH = 6;
-const BOARD_HEIGHT = 6;
-const TRANSMITTERS: Position[] = [
-  { x: 1, y: 1 },
-  { x: 4, y: 1 },
-  { x: 2, y: 4 }
-];
+const PRESET_SEEDS: Record<DifficultyPresetKey, number> = {
+  easy: 1201,
+  medium: 2201,
+  hard: 3201,
+  expert: 4201
+};
 
-function buildInitialBoard(): Board {
-  const empty = createEmptyBoard(BOARD_WIDTH, BOARD_HEIGHT);
-  const withTransmitters = placeTransmitters(empty, TRANSMITTERS);
-  return computeSignals(withTransmitters);
+interface GameSession {
+  board: Board;
+  score: DifficultyScore;
+  attempts: number;
+}
+
+function buildSession(difficulty: DifficultyPresetKey, generationIndex: number): GameSession {
+  const preset = DIFFICULTY_PRESETS[difficulty];
+  const seed = PRESET_SEEDS[difficulty] + generationIndex;
+
+  const strictCandidate = () =>
+    generateBoardV2(preset.width, preset.height, preset.transmitters, {
+      seed,
+      maxAttempts: preset.maxAttempts,
+      requireNoGuess: preset.requireNoGuess,
+      minDeductionDepth: preset.deductionDepth
+    });
+
+  try {
+    const candidate = strictCandidate();
+    return {
+      board: candidate.board,
+      score: candidate.difficulty,
+      attempts: candidate.attempts
+    };
+  } catch {
+    const relaxed = generateBoardV2(preset.width, preset.height, preset.transmitters, {
+      seed,
+      maxAttempts: preset.maxAttempts * 2,
+      requireNoGuess: false,
+      minDeductionDepth: 0
+    });
+
+    return {
+      board: relaxed.board,
+      score: relaxed.difficulty,
+      attempts: relaxed.attempts
+    };
+  }
 }
 
 function markWonIfComplete(board: Board): Board {
@@ -34,10 +69,14 @@ function markWonIfComplete(board: Board): Board {
 }
 
 export function GridGame() {
-  const [board, setBoard] = useState<Board>(() => buildInitialBoard());
+  const [difficultyKey, setDifficultyKey] = useState<DifficultyPresetKey>("easy");
+  const [generationIndex, setGenerationIndex] = useState(0);
+  const [session, setSession] = useState<GameSession>(() => buildSession("easy", 0));
   const [moves, setMoves] = useState(0);
   const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
-  const { elapsedSeconds, resetTimer } = useGameTimer(board.status === "in-progress");
+  const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
+  const board = session.board;
+  const activePreset = DIFFICULTY_PRESETS[difficultyKey];
 
   const statusText = useMemo(() => {
     if (board.status === "lost") {
@@ -63,6 +102,10 @@ export function GridGame() {
     const payload = {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
+      difficulty: difficultyKey,
+      targetDeductionDepth: activePreset.deductionDepth,
+      generatorAttempts: session.attempts,
+      difficultyScore: session.score,
       timerSeconds: elapsedSeconds,
       moves,
       board: { width: board.width, height: board.height },
@@ -85,13 +128,16 @@ export function GridGame() {
 
     gameWindow.render_game_to_text = () => JSON.stringify(payload);
     gameWindow.advanceTime = () => undefined;
-  }, [board, elapsedSeconds, moves]);
+  }, [activePreset.deductionDepth, board, difficultyKey, elapsedSeconds, moves, session]);
 
   function handleReveal(x: number, y: number): void {
     const tileBefore = getTile(board, x, y);
     const result = revealTile(board, x, y);
     const nextBoard = markWonIfComplete(result.board);
-    setBoard(nextBoard);
+    setSession((current) => ({
+      ...current,
+      board: nextBoard
+    }));
 
     const tileAfter = getTile(nextBoard, x, y);
     if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
@@ -101,22 +147,38 @@ export function GridGame() {
 
   function handleFlag(event: MouseEvent<HTMLButtonElement>, x: number, y: number): void {
     event.preventDefault();
-    setBoard((current) => {
-      const currentTile = getTile(current, x, y);
-      const next = markWonIfComplete(flagTile(current, x, y));
+    setSession((current) => {
+      const currentTile = getTile(current.board, x, y);
+      const next = markWonIfComplete(flagTile(current.board, x, y));
       const nextTile = getTile(next, x, y);
-      if (currentTile.state !== nextTile.state || current.status !== next.status) {
+      if (currentTile.state !== nextTile.state || current.board.status !== next.status) {
         setMoves((value) => value + 1);
       }
-      return next;
+      return {
+        ...current,
+        board: next
+      };
     });
   }
 
-  function handleRestart(): void {
-    setBoard(buildInitialBoard());
+  function refreshBoard(nextDifficulty: DifficultyPresetKey, nextGenerationIndex: number): void {
+    setSession(buildSession(nextDifficulty, nextGenerationIndex));
     setMoves(0);
     resetTimer();
     setHoveredTileKey(null);
+  }
+
+  function handleRestart(): void {
+    const nextGenerationIndex = generationIndex + 1;
+    setGenerationIndex(nextGenerationIndex);
+    refreshBoard(difficultyKey, nextGenerationIndex);
+  }
+
+  function handleDifficultyChange(event: ChangeEvent<HTMLSelectElement>): void {
+    const nextDifficulty = event.target.value as DifficultyPresetKey;
+    setDifficultyKey(nextDifficulty);
+    setGenerationIndex(0);
+    refreshBoard(nextDifficulty, 0);
   }
 
   return (
@@ -124,6 +186,25 @@ export function GridGame() {
       <header className="header">
         <h1>SIGNAL</h1>
         <p>Left click to reveal. Right click to flag suspected transmitters.</p>
+        <div className="difficulty-row">
+          <label htmlFor="difficulty-select">Difficulty:</label>
+          <select
+            id="difficulty-select"
+            data-testid="difficulty-select"
+            value={difficultyKey}
+            onChange={handleDifficultyChange}
+          >
+            {DIFFICULTY_PRESET_ORDER.map((key) => (
+              <option key={key} value={key}>
+                {DIFFICULTY_PRESETS[key].label}
+              </option>
+            ))}
+          </select>
+          <span data-testid="difficulty-meta">
+            {activePreset.width}x{activePreset.height} | {activePreset.transmitters} transmitters | depth{" "}
+            {activePreset.deductionDepth}
+          </span>
+        </div>
       </header>
       <section className="status-row">
         <strong data-testid="status-text">{statusText}</strong>

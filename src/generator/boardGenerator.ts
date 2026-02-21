@@ -6,6 +6,7 @@ export interface GenerateBoardOptions {
   seed?: number;
   maxAttempts?: number;
   requireNoGuess?: boolean;
+  minDeductionDepth?: number;
 }
 
 export interface DifficultyScore {
@@ -56,14 +57,16 @@ function parseOptions(seedOrOptions?: number | GenerateBoardOptions): Required<G
     return {
       seed: seedOrOptions,
       maxAttempts: 500,
-      requireNoGuess: false
+      requireNoGuess: false,
+      minDeductionDepth: 0
     };
   }
 
   return {
     seed: seedOrOptions?.seed,
     maxAttempts: seedOrOptions?.maxAttempts ?? 500,
-    requireNoGuess: seedOrOptions?.requireNoGuess ?? false
+    requireNoGuess: seedOrOptions?.requireNoGuess ?? false,
+    minDeductionDepth: seedOrOptions?.minDeductionDepth ?? 0
   };
 }
 
@@ -185,6 +188,9 @@ export function generateBoardV2(
   if (!Number.isInteger(options.maxAttempts) || options.maxAttempts <= 0) {
     throw new Error(`Invalid maxAttempts value: ${options.maxAttempts}`);
   }
+  if (!Number.isInteger(options.minDeductionDepth) || options.minDeductionDepth < 0) {
+    throw new Error(`Invalid minDeductionDepth value: ${options.minDeductionDepth}`);
+  }
 
   const cellCount = width * height;
   if (transmitterCount > cellCount) {
@@ -207,6 +213,9 @@ export function generateBoardV2(
     }
 
     const difficulty = scoreBoardDifficulty(puzzleBoard);
+    if (difficulty.deductionSteps < options.minDeductionDepth) {
+      continue;
+    }
     if (options.requireNoGuess && difficulty.requiresGuess) {
       continue;
     }

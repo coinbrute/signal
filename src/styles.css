@@ -29,7 +29,32 @@ body {
 
 .header p {
   margin-top: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.difficulty-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+}
+
+.difficulty-row label {
+  font-weight: 600;
+}
+
+.difficulty-row select {
+  border: 1px solid #5a8e98;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.45rem;
+  background: #f4fdff;
+  color: #12363d;
+}
+
+.difficulty-row span {
+  color: #2a5057;
+  font-size: 0.9rem;
 }
 
 .status-row {
@@ -156,6 +181,10 @@ body {
   .status-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .meta-row {
+    flex-wrap: wrap;
   }
 
   .grid-board {

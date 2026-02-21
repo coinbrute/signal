@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { encodePuzzleCode } from "../../src/game";
 import { GridGame } from "../../src/ui/GridGame";
 
 type GameState = {
+  difficulty: string;
+  seed: number;
   board: { width: number; height: number };
   transmitters: Array<{ x: number; y: number }>;
   tiles: Array<{ x: number; y: number; signalCount: number }>;
@@ -30,6 +33,10 @@ function tileId(x: number, y: number): string {
 }
 
 describe("GridGame", () => {
+  beforeEach(() => {
+    window.history.replaceState({}, "", "/");
+  });
+
   it("renders the full grid for default difficulty", async () => {
     render(<GridGame />);
     const state = await waitForGameState();
@@ -121,5 +128,37 @@ describe("GridGame", () => {
     expect(state.board.width).toBe(8);
     expect(state.board.height).toBe(8);
     expect(screen.getByTestId("difficulty-meta")).toHaveTextContent("8x8");
+  });
+
+  it("loads puzzle state from URL code", async () => {
+    const code = encodePuzzleCode({ difficulty: "expert", seed: 13579 });
+    window.history.replaceState({}, "", `/?p=${code}`);
+
+    render(<GridGame />);
+    const state = await waitForGameState();
+
+    expect(state.difficulty).toBe("expert");
+    expect(state.seed).toBe(13579);
+    expect(state.board.width).toBe(9);
+    expect(screen.getByTestId("puzzle-code")).toHaveTextContent(`Code: ${code}`);
+  });
+
+  it("copies a shareable puzzle link", async () => {
+    const writeText = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, "clipboard", {
+      value: { writeText },
+      configurable: true
+    });
+
+    render(<GridGame />);
+    await waitForGameState();
+    const expectedCode = screen.getByTestId("puzzle-code").textContent?.replace("Code: ", "");
+    expect(expectedCode).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("copy-link-btn"));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`?p=${expectedCode!}`));
+    expect(screen.getByTestId("copy-link-status")).toHaveTextContent("Copied");
   });
 });

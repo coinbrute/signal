@@ -4,8 +4,17 @@ import { encodePuzzleCode } from "../../src/game";
 import { GridGame } from "../../src/ui/GridGame";
 
 type GameState = {
+  playMode: string;
   difficulty: string;
   seed: number;
+  endlessRound: number;
+  endlessScore: number;
+  roundStats: {
+    safeReveals: number;
+    flagPlacements: number;
+    correctFlags: number;
+    hintsUsed: number;
+  };
   board: { width: number; height: number };
   transmitters: Array<{ x: number; y: number }>;
   tiles: Array<{ x: number; y: number; signalCount: number }>;
@@ -160,5 +169,38 @@ describe("GridGame", () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining(`?p=${expectedCode!}`));
     expect(screen.getByTestId("copy-link-status")).toHaveTextContent("Copied");
+  });
+
+  it("auto-advances to next puzzle after win in endless mode", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    fireEvent.change(screen.getByTestId("mode-select"), { target: { value: "endless" } });
+    const endlessState = getGameState();
+    expect(endlessState.playMode).toBe("endless");
+
+    for (const transmitter of endlessState.transmitters) {
+      fireEvent.contextMenu(screen.getByTestId(tileId(transmitter.x, transmitter.y)));
+    }
+
+    expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
+    expect(screen.getByTestId("endless-round")).toHaveTextContent("Round: 2");
+
+    const scoreText = screen.getByTestId("endless-score").textContent ?? "";
+    const score = Number.parseInt(scoreText.replace("Score: ", ""), 10);
+    expect(score).toBeGreaterThan(0);
+    expect(screen.getByTestId("endless-last-score")).toHaveTextContent("Last Round: +");
+  });
+
+  it("tracks hints used in endless mode", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    fireEvent.change(screen.getByTestId("mode-select"), { target: { value: "endless" } });
+    expect(screen.getByTestId("endless-hints")).toHaveTextContent("Hints: 0");
+
+    fireEvent.click(screen.getByTestId("hint-btn"));
+
+    expect(screen.getByTestId("endless-hints")).toHaveTextContent("Hints: 1");
   });
 });

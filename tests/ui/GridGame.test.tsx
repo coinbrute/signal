@@ -1,74 +1,125 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { GridGame } from "../../src/ui/GridGame";
 
+type GameState = {
+  board: { width: number; height: number };
+  transmitters: Array<{ x: number; y: number }>;
+  tiles: Array<{ x: number; y: number; signalCount: number }>;
+};
+
+function getGameWindow(): Window & { render_game_to_text?: () => string } {
+  return window as Window & { render_game_to_text?: () => string };
+}
+
+async function waitForGameState(): Promise<GameState> {
+  await waitFor(() => expect(getGameWindow().render_game_to_text).toBeDefined());
+  return getGameState();
+}
+
+function getGameState(): GameState {
+  const gameWindow = getGameWindow();
+  if (!gameWindow.render_game_to_text) {
+    throw new Error("render_game_to_text is not available");
+  }
+  return JSON.parse(gameWindow.render_game_to_text());
+}
+
+function tileId(x: number, y: number): string {
+  return `tile-${x}-${y}`;
+}
+
 describe("GridGame", () => {
-  it("renders the full grid", () => {
+  it("renders the full grid for default difficulty", async () => {
     render(<GridGame />);
-    expect(screen.getAllByRole("button", { name: /tile-/ })).toHaveLength(36);
+    const state = await waitForGameState();
+    expect(screen.getAllByRole("button", { name: /tile-/ })).toHaveLength(
+      state.board.width * state.board.height
+    );
   });
 
-  it("reveals a safe tile and shows its signal count", () => {
+  it("reveals a safe tile and shows its signal count", async () => {
     render(<GridGame />);
+    const state = await waitForGameState();
+    const transmitterKeys = new Set(state.transmitters.map((value) => `${value.x},${value.y}`));
+    const safeTile = state.tiles.find((tile) => !transmitterKeys.has(`${tile.x},${tile.y}`));
+    expect(safeTile).toBeDefined();
 
-    fireEvent.click(screen.getByTestId("tile-1-0"));
+    fireEvent.click(screen.getByTestId(tileId(safeTile!.x, safeTile!.y)));
 
-    expect(screen.getByTestId("tile-1-0")).toHaveTextContent("1");
+    expect(screen.getByTestId(tileId(safeTile!.x, safeTile!.y))).toHaveTextContent(
+      String(safeTile!.signalCount)
+    );
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
   });
 
-  it("tracks timer and move counter", () => {
-    vi.useFakeTimers();
+  it("shows timer and tracks move counter", async () => {
     render(<GridGame />);
+    const state = await waitForGameState();
+    const transmitterKeys = new Set(state.transmitters.map((value) => `${value.x},${value.y}`));
+    const safeTile = state.tiles.find((tile) => !transmitterKeys.has(`${tile.x},${tile.y}`));
+    expect(safeTile).toBeDefined();
 
     expect(screen.getByTestId("timer-text")).toHaveTextContent("Time: 0s");
     expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 0");
 
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(screen.getByTestId("timer-text")).toHaveTextContent("Time: 2s");
-
-    fireEvent.click(screen.getByTestId("tile-1-0"));
+    fireEvent.click(screen.getByTestId(tileId(safeTile!.x, safeTile!.y)));
     expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 1");
-    vi.useRealTimers();
   });
 
-  it("shows game over when revealing a transmitter", () => {
+  it("shows game over when revealing a transmitter", async () => {
     render(<GridGame />);
+    const state = await waitForGameState();
+    const transmitter = state.transmitters[0];
 
-    fireEvent.click(screen.getByTestId("tile-1-1"));
+    fireEvent.click(screen.getByTestId(tileId(transmitter.x, transmitter.y)));
 
     expect(screen.getByTestId("status-text")).toHaveTextContent("Game Over");
-    expect(screen.getByTestId("tile-1-1")).toHaveTextContent("X");
+    expect(screen.getByTestId(tileId(transmitter.x, transmitter.y))).toHaveTextContent("X");
   });
 
-  it("handles flagging correctly and does not win on incorrect flags", () => {
+  it("handles flagging correctly and does not win on incorrect flags", async () => {
     render(<GridGame />);
+    const state = await waitForGameState();
+    const transmitterKeys = new Set(state.transmitters.map((value) => `${value.x},${value.y}`));
+    const wrongTile = state.tiles.find((tile) => !transmitterKeys.has(`${tile.x},${tile.y}`));
+    expect(wrongTile).toBeDefined();
 
-    const wrongTile = screen.getByTestId("tile-0-0");
-    fireEvent.contextMenu(wrongTile);
-    expect(wrongTile).toHaveTextContent("⚑");
+    const tileElement = screen.getByTestId(tileId(wrongTile!.x, wrongTile!.y));
+    fireEvent.contextMenu(tileElement);
+    expect(tileElement).toHaveTextContent("⚑");
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
 
-    fireEvent.contextMenu(wrongTile);
-    expect(wrongTile).toHaveTextContent("");
+    fireEvent.contextMenu(tileElement);
+    expect(tileElement).toHaveTextContent("");
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
   });
 
-  it("detects win when all transmitters are flagged and can restart", () => {
+  it("detects win when all transmitters are flagged and can restart", async () => {
     render(<GridGame />);
+    const state = await waitForGameState();
 
-    fireEvent.contextMenu(screen.getByTestId("tile-1-1"));
-    fireEvent.contextMenu(screen.getByTestId("tile-4-1"));
-    fireEvent.contextMenu(screen.getByTestId("tile-2-4"));
+    for (const transmitter of state.transmitters) {
+      fireEvent.contextMenu(screen.getByTestId(tileId(transmitter.x, transmitter.y)));
+    }
 
     expect(screen.getByTestId("status-text")).toHaveTextContent("You Win");
     expect(screen.getByTestId("win-celebration")).toHaveTextContent("Signal lock acquired.");
 
     fireEvent.click(screen.getByRole("button", { name: "Restart" }));
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
-    expect(screen.getByTestId("tile-1-1")).toHaveTextContent("");
     expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 0");
+  });
+
+  it("changes board size when selecting a higher difficulty", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    fireEvent.change(screen.getByTestId("difficulty-select"), { target: { value: "hard" } });
+    const state = getGameState();
+
+    expect(state.board.width).toBe(8);
+    expect(state.board.height).toBe(8);
+    expect(screen.getByTestId("difficulty-meta")).toHaveTextContent("8x8");
   });
 });

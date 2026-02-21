@@ -1,11 +1,19 @@
 export type TileState = "hidden" | "revealed" | "flagged";
 
+export interface DirectionalContributions {
+  n: number;
+  s: number;
+  e: number;
+  w: number;
+}
+
 export interface Tile {
   x: number;
   y: number;
   hasTransmitter: boolean;
   isBlocker: boolean;
   signalCount: number;
+  contrib: DirectionalContributions;
   state: TileState;
 }
 
@@ -32,6 +40,15 @@ function assertInBounds(board: Board, x: number, y: number): void {
   }
 }
 
+function emptyContributions(): DirectionalContributions {
+  return {
+    n: 0,
+    s: 0,
+    e: 0,
+    w: 0
+  };
+}
+
 export function createEmptyBoard(width: number, height: number): Board {
   assertValidDimensions(width, height);
 
@@ -44,6 +61,7 @@ export function createEmptyBoard(width: number, height: number): Board {
         hasTransmitter: false,
         isBlocker: false,
         signalCount: 0,
+        contrib: emptyContributions(),
         state: "hidden"
       });
     }

@@ -5,11 +5,19 @@ export interface Position {
   y: number;
 }
 
-const DIRECTIONS: ReadonlyArray<Position> = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 }
+interface RayDirection extends Position {
+  contributionKey: "n" | "s" | "e" | "w";
+}
+
+const DIRECTIONS: ReadonlyArray<RayDirection> = [
+  // Ray moves north, so traversed tiles have a contributing transmitter to their south.
+  { x: 0, y: -1, contributionKey: "s" },
+  // Ray moves east, so traversed tiles have a contributing transmitter to their west.
+  { x: 1, y: 0, contributionKey: "w" },
+  // Ray moves south, so traversed tiles have a contributing transmitter to their north.
+  { x: 0, y: 1, contributionKey: "n" },
+  // Ray moves west, so traversed tiles have a contributing transmitter to their east.
+  { x: -1, y: 0, contributionKey: "e" }
 ];
 
 function toIndex(board: Board, x: number, y: number): number {
@@ -50,7 +58,13 @@ export function placeTransmitters(board: Board, positions: Position[]): Board {
 export function computeSignals(board: Board): Board {
   const nextTiles = cloneTiles(board).map((tile) => ({
     ...tile,
-    signalCount: 0
+    signalCount: 0,
+    contrib: {
+      n: 0,
+      s: 0,
+      e: 0,
+      w: 0
+    }
   }));
 
   const nextBoard: Board = {
@@ -76,6 +90,7 @@ export function computeSignals(board: Board): Board {
           }
 
           rayTile.signalCount += 1;
+          rayTile.contrib[direction.contributionKey] += 1;
           rayX += direction.x;
           rayY += direction.y;
         }

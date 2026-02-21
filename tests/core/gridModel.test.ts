@@ -14,6 +14,7 @@ describe("gridModel", () => {
       hasTransmitter: false,
       isBlocker: false,
       signalCount: 0,
+      contrib: { n: 0, s: 0, e: 0, w: 0 },
       state: "hidden"
     });
     expect(board.tiles[5]).toEqual({
@@ -22,6 +23,7 @@ describe("gridModel", () => {
       hasTransmitter: false,
       isBlocker: false,
       signalCount: 0,
+      contrib: { n: 0, s: 0, e: 0, w: 0 },
       state: "hidden"
     });
   });
@@ -39,6 +41,7 @@ describe("gridModel", () => {
       hasTransmitter: true,
       isBlocker: false,
       signalCount: 2,
+      contrib: { n: 1, s: 0, e: 1, w: 0 },
       state: "flagged"
     });
 
@@ -48,6 +51,7 @@ describe("gridModel", () => {
       hasTransmitter: true,
       isBlocker: false,
       signalCount: 2,
+      contrib: { n: 1, s: 0, e: 1, w: 0 },
       state: "flagged"
     });
     expect(getTile(board, 2, 3)).toEqual({
@@ -56,6 +60,7 @@ describe("gridModel", () => {
       hasTransmitter: false,
       isBlocker: false,
       signalCount: 0,
+      contrib: { n: 0, s: 0, e: 0, w: 0 },
       state: "hidden"
     });
   });
@@ -72,6 +77,7 @@ describe("gridModel", () => {
         hasTransmitter: false,
         isBlocker: false,
         signalCount: 0,
+        contrib: { n: 0, s: 0, e: 0, w: 0 },
         state: "hidden"
       })
     ).toThrow(RangeError);

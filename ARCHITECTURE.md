@@ -14,6 +14,11 @@
   - Grid model primitives:
     - `TileState`: `hidden | revealed | flagged`
     - `Tile`: board coordinate + transmitter/signal/state metadata
+    - directional contribution vector per tile:
+      - `contrib.n`
+      - `contrib.s`
+      - `contrib.e`
+      - `contrib.w`
     - `Board`: board dimensions + tile collection
   - Utility APIs:
     - `createEmptyBoard(width, height)`
@@ -218,13 +223,27 @@ The core signal engine is intentionally deterministic and immutable:
    - Clears `hasTransmitter` on all tiles.
    - Applies provided transmitter coordinates in-order with bounds validation.
 2. `computeSignals(board)`:
-   - Clones board tiles and resets all `signalCount` values to `0`.
+   - Clones board tiles and resets:
+     - `signalCount` to `0`
+     - directional `contrib` (`n/s/e/w`) to `0`
    - Iterates board in stable row-major order (`y` then `x`).
    - For each transmitter tile, traces 4 cardinal rays.
    - Each ray advances tile-by-tile until:
      - board edge, or
      - a blocker tile (`isBlocker`) placeholder used for future obstacle features.
-   - Non-blocker tiles traversed by a ray increment `signalCount` by `1`.
+   - Non-blocker tiles traversed by a ray increment:
+     - `signalCount` by `1`
+     - directional contribution based on transmitter relative position:
+       - transmitter north of tile: `contrib.n += 1`
+       - transmitter south of tile: `contrib.s += 1`
+       - transmitter west of tile: `contrib.w += 1`
+       - transmitter east of tile: `contrib.e += 1`
+
+Contribution semantics:
+- Rays pass through transmitter tiles unless blocked by `isBlocker`, matching existing propagation rules.
+- A transmitter does not contribute to itself (ray starts from adjacent tile).
+- For non-transmitter tiles:
+  - `contrib.n + contrib.s + contrib.e + contrib.w === signalCount`.
 
 Given the same board state and transmitter positions, output signal counts are always identical.
 
@@ -310,6 +329,7 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
 - Unit tests for core logic and solver/generator behavior.
 - Grid model tests explicitly validate board creation, tile access, and bounds validation.
 - Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
+- Signal engine tests also cover directional contribution decomposition and sum consistency.
 - Game logic tests cover safe reveal, transmitter reveal, win detection, and flag correctness.
 - Generator tests cover count correctness, signal validity, reproducibility, and uniqueness validation.
 - Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.

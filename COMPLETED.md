@@ -50,3 +50,11 @@
   - `hasUniqueSolution(board) -> boolean`
   - exhaustive placement search using revealed signal constraints
 - Added solver tests with known boards for unique/ambiguous solutions, blocker stopping behavior, and flagged-tile fixed constraints.
+- Added UX improvements to grid UI:
+  - hover highlight
+  - smooth reveal animation
+  - flag icons
+  - win celebration panel
+  - timer display
+  - move counter
+- Added timer logic tests for active ticking, pause behavior, and reset behavior.

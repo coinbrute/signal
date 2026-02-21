@@ -187,3 +187,22 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (28/28 tests).
   - `npm run lint` passed.
+
+## 2026-02-21 (ux improvements)
+
+- Created branch `codex/feature/ux`.
+- Added `useGameTimer` hook (`src/hooks/useGameTimer.ts`) and exported from `src/hooks/index.ts`.
+- Upgraded `GridGame` UX:
+  - hover highlight styling
+  - smooth reveal animation
+  - flag icon rendering
+  - win celebration block
+  - timer display and move counter
+- Added hook tests in `tests/hooks/useGameTimer.test.tsx`.
+- Expanded UI tests (`tests/ui/GridGame.test.tsx`) to validate timer/move behavior and win celebration.
+- Ran browser validation with skill client logic from a workspace-local script copy:
+  - successful click/reveal capture in `output/web-game-ux`
+  - verified state output includes timer and move data.
+- Validation:
+  - `npm test` passed (32/32 tests).
+  - `npm run lint` passed.

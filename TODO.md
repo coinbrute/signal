@@ -25,3 +25,4 @@
 - [ ] Move UI state into Zustand store.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.
 - [ ] Optimize solver with constraint propagation/pruning beyond brute force.
+- [ ] Add keyboard controls and accessibility shortcuts for reveal/flag interactions.

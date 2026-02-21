@@ -44,6 +44,7 @@
   - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart loop.
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
+  - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
 
 ## Planned Expansion
 
@@ -76,9 +77,23 @@
   - `won` when `checkWin(board)` is true after reveal/flag actions.
 - UX feedback:
   - Revealed tiles show signal numbers.
-  - Flagged tiles show `F`.
+  - Flagged tiles show a flag icon.
   - Triggered transmitters show `X`.
   - Restart creates a fresh deterministic board.
+  - Timer and move counter are tracked in UI state.
+
+## UX Layer
+
+- Hover highlight:
+  - tile hover adds visual focus ring and lift.
+- Smooth reveal animation:
+  - revealed tiles animate via `reveal-pop`.
+- Win celebration:
+  - status banner + animated accent panel shown on win.
+- Timer:
+  - powered by `useGameTimer(active)`; runs only while board is `in-progress`.
+- Move counter:
+  - increments for reveal/flag actions that change board-visible state.
 
 ## Signal Propagation Algorithm
 

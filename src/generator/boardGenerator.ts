@@ -23,6 +23,13 @@ export interface GeneratedBoardCandidate {
   attempts: number;
 }
 
+interface ResolvedGenerateBoardOptions {
+  seed: number | undefined;
+  maxAttempts: number;
+  requireNoGuess: boolean;
+  minDeductionDepth: number;
+}
+
 function pickUniquePositions(
   width: number,
   height: number,
@@ -43,7 +50,7 @@ function pickUniquePositions(
   }));
 }
 
-function parseOptions(seedOrOptions?: number | GenerateBoardOptions): Required<GenerateBoardOptions> {
+function parseOptions(seedOrOptions?: number | GenerateBoardOptions): ResolvedGenerateBoardOptions {
   if (typeof seedOrOptions === "number") {
     return {
       seed: seedOrOptions,

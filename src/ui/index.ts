@@ -19,3 +19,11 @@ export {
   type BoardCanvasProps,
   type TileIndex
 } from "./components/BoardCanvas";
+export {
+  calculateCanvasBudget,
+  calculateCanvasSizing,
+  calculateTileSize,
+  UI_THEME,
+  type CanvasSizing,
+  type UiTheme
+} from "./theme";

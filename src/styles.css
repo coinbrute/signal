@@ -243,11 +243,9 @@ body {
 }
 
 .board-canvas-wrap {
-  width: min(100%, 520px);
-  padding: 0.35rem;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 0.5rem;
-  border: 1px solid var(--panel-border);
-  background: linear-gradient(145deg, #0a1f2a 0%, #103245 100%);
 }
 
 .board-canvas {
@@ -255,7 +253,6 @@ body {
   width: 100%;
   height: auto;
   border-radius: 0.35rem;
-  background: #071822;
   cursor: crosshair;
   touch-action: none;
 }

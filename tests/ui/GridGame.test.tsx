@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encodePuzzleCode } from "../../src/game";
-import { DEFAULT_CANVAS_TILE_SIZE } from "../../src/ui/components/BoardCanvas";
+import { calculateTileSize } from "../../src/ui/theme";
 import { GridGame } from "../../src/ui/GridGame";
 
 type GameState = {
@@ -84,9 +84,10 @@ describe("GridGame", () => {
     render(<GridGame />);
     const state = await waitForGameState();
     const canvas = getBoardCanvas();
+    const expectedTileSize = calculateTileSize(state.board.width, state.board.height, window.innerWidth);
 
-    expect(canvas.width).toBe(state.board.width * DEFAULT_CANVAS_TILE_SIZE);
-    expect(canvas.height).toBe(state.board.height * DEFAULT_CANVAS_TILE_SIZE);
+    expect(canvas.width).toBe(state.board.width * expectedTileSize);
+    expect(canvas.height).toBe(state.board.height * expectedTileSize);
   });
 
   it("reveals a safe tile via canvas click", async () => {

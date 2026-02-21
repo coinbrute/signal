@@ -1,6 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import { MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Board, Tile } from "../../core/gridModel";
+import { Board, Tile, TileState } from "../../core/gridModel";
+import {
+  calculateCanvasSizing,
+  type UiTheme,
+  UI_THEME
+} from "../theme";
 import {
   arrowheadPointsForBeam,
   directedBeamSegmentsForTile,
@@ -8,7 +13,7 @@ import {
 } from "../render/laserGeometry";
 
 export const DEFAULT_CANVAS_TILE_SIZE = 56;
-export const DEFAULT_BEAM_PADDING = 6;
+export const DEFAULT_BEAM_PADDING = UI_THEME.padding.beamInset;
 
 export interface TileIndex {
   x: number;
@@ -26,6 +31,14 @@ export interface BoardCanvasProps {
   onFlag: (x: number, y: number) => void;
   tileSize?: number;
   beamPadding?: number;
+}
+
+function nowMs(): number {
+  if (typeof performance !== "undefined" && typeof performance.now === "function") {
+    return performance.now();
+  }
+
+  return Date.now();
 }
 
 export function mapCanvasPointToTile(
@@ -66,19 +79,25 @@ function mapMouseEventToCanvasPoint(
   };
 }
 
-function drawFlagMarker(ctx: CanvasRenderingContext2D, left: number, top: number, tileSize: number): void {
+function drawFlagMarker(
+  ctx: CanvasRenderingContext2D,
+  left: number,
+  top: number,
+  tileSize: number,
+  theme: UiTheme
+): void {
   const poleX = left + tileSize * 0.45;
   const poleTop = top + tileSize * 0.23;
   const poleBottom = top + tileSize * 0.78;
 
-  ctx.strokeStyle = "#f6c0cc";
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = theme.colors.flagPole;
+  ctx.lineWidth = theme.lineWidths.flagPole;
   ctx.beginPath();
   ctx.moveTo(poleX, poleTop);
   ctx.lineTo(poleX, poleBottom);
   ctx.stroke();
 
-  ctx.fillStyle = "#ff5f8e";
+  ctx.fillStyle = theme.colors.flagFill;
   ctx.beginPath();
   ctx.moveTo(poleX, poleTop + 1);
   ctx.lineTo(poleX + tileSize * 0.24, poleTop + tileSize * 0.09);
@@ -91,14 +110,15 @@ function drawTransmitterMarker(
   ctx: CanvasRenderingContext2D,
   left: number,
   top: number,
-  tileSize: number
+  tileSize: number,
+  theme: UiTheme
 ): void {
   const centerX = left + tileSize / 2;
   const centerY = top + tileSize / 2;
   const radius = tileSize * 0.12;
 
-  ctx.strokeStyle = "#ffb348";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = theme.colors.transmitterStroke;
+  ctx.lineWidth = theme.lineWidths.transmitter;
   ctx.beginPath();
   ctx.moveTo(left + tileSize * 0.25, top + tileSize * 0.25);
   ctx.lineTo(left + tileSize * 0.75, top + tileSize * 0.75);
@@ -106,7 +126,7 @@ function drawTransmitterMarker(
   ctx.lineTo(left + tileSize * 0.25, top + tileSize * 0.75);
   ctx.stroke();
 
-  ctx.fillStyle = "#ffd58c";
+  ctx.fillStyle = theme.colors.transmitterFill;
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
   ctx.fill();
@@ -118,7 +138,8 @@ function drawSafeTile(
   left: number,
   top: number,
   tileSize: number,
-  beamPadding: number
+  beamPadding: number,
+  theme: UiTheme
 ): void {
   const segments = directedBeamSegmentsForTile(tileSize, beamPadding, tile.contrib);
   const vertical = segments.filter((segment) => segment.axis === "vertical");
@@ -136,7 +157,7 @@ function drawSafeTile(
   function drawArrowhead(segment: DirectedBeamSegment, alpha: number): void {
     const arrowSize = Math.max(2.4, Math.min(8, tileSize * 0.11));
     const [tip, wingA, wingB] = arrowheadPointsForBeam(segment, arrowSize);
-    ctx.fillStyle = `rgba(168, 251, 255, ${Math.min(1, alpha + 0.06)})`;
+    ctx.fillStyle = `rgba(${theme.colors.arrowFillRgb}, ${Math.min(1, alpha + 0.06)})`;
     ctx.beginPath();
     ctx.moveTo(left + tip.x, top + tip.y);
     ctx.lineTo(left + wingA.x, top + wingA.y);
@@ -150,16 +171,15 @@ function drawSafeTile(
       const alpha = laneAlpha(segment);
       ctx.lineCap = "round";
 
-      // Soft glow pass for readability when lanes stack.
-      ctx.strokeStyle = `rgba(103, 248, 255, ${0.2 + alpha * 0.22})`;
-      ctx.lineWidth = Math.max(2.2, tileSize * 0.06);
+      ctx.strokeStyle = `rgba(${theme.colors.beamGlowRgb}, ${0.2 + alpha * 0.22})`;
+      ctx.lineWidth = Math.max(theme.lineWidths.beamGlowMin, tileSize * theme.lineWidths.beamGlowScale);
       ctx.beginPath();
       ctx.moveTo(left + segment.x1, top + segment.y1);
       ctx.lineTo(left + segment.x2, top + segment.y2);
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(162, 255, 255, ${0.38 + alpha * 0.52})`;
-      ctx.lineWidth = Math.max(1.35, tileSize * 0.03);
+      ctx.strokeStyle = `rgba(${theme.colors.beamCoreRgb}, ${0.38 + alpha * 0.52})`;
+      ctx.lineWidth = Math.max(theme.lineWidths.beamCoreMin, tileSize * theme.lineWidths.beamCoreScale);
       ctx.beginPath();
       ctx.moveTo(left + segment.x1, top + segment.y1);
       ctx.lineTo(left + segment.x2, top + segment.y2);
@@ -169,7 +189,6 @@ function drawSafeTile(
     }
   }
 
-  // Consistent order keeps crossings visually stable frame-to-frame.
   drawBeamLayer(vertical);
   drawBeamLayer(horizontal);
 
@@ -187,7 +206,7 @@ function drawSafeTile(
         }
         nodes.add(key);
 
-        ctx.fillStyle = "rgba(199, 255, 255, 0.8)";
+        ctx.fillStyle = theme.colors.beamNode;
         ctx.beginPath();
         ctx.arc(left + x, top + y, nodeRadius, 0, Math.PI * 2);
         ctx.fill();
@@ -195,8 +214,8 @@ function drawSafeTile(
     }
   }
 
-  ctx.fillStyle = "#e2f7ff";
-  ctx.font = `${Math.max(13, Math.floor(tileSize * 0.34))}px Avenir Next, Segoe UI, sans-serif`;
+  ctx.fillStyle = theme.colors.signalText;
+  ctx.font = `${Math.max(theme.font.signalMinPx, Math.floor(tileSize * theme.font.signalScale))}px ${theme.font.family}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(String(tile.signalCount), left + tileSize / 2, top + tileSize / 2);
@@ -206,14 +225,81 @@ export function BoardCanvas({
   board,
   onReveal,
   onFlag,
-  tileSize = DEFAULT_CANVAS_TILE_SIZE,
+  tileSize,
   beamPadding = DEFAULT_BEAM_PADDING
 }: BoardCanvasProps) {
+  const theme = UI_THEME;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const previousStatesRef = useRef<Map<string, TileState>>(new Map());
+  const revealFlashUntilRef = useRef<Map<string, number>>(new Map());
   const [hovered, setHovered] = useState<TileIndex | null>(null);
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : theme.layout.maxBoardPixels
+  );
+  const [animationTick, setAnimationTick] = useState(0);
 
-  const canvasWidth = useMemo(() => board.width * tileSize, [board.width, tileSize]);
-  const canvasHeight = useMemo(() => board.height * tileSize, [board.height, tileSize]);
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    function onResize() {
+      setViewportWidth(window.innerWidth);
+    }
+
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const sizing = useMemo(
+    () => calculateCanvasSizing(board.width, board.height, viewportWidth, tileSize, theme),
+    [board.height, board.width, theme, tileSize, viewportWidth]
+  );
+  const resolvedTileSize = sizing.tileSize;
+  const canvasWidth = sizing.width;
+  const canvasHeight = sizing.height;
+
+  useEffect(() => {
+    const now = nowMs();
+    for (const tile of board.tiles) {
+      const key = `${tile.x}-${tile.y}`;
+      const previous = previousStatesRef.current.get(key);
+      if (tile.state === "revealed" && previous !== "revealed") {
+        revealFlashUntilRef.current.set(key, now + theme.animation.revealFlashMs);
+      } else if (tile.state !== "revealed") {
+        revealFlashUntilRef.current.delete(key);
+      }
+      previousStatesRef.current.set(key, tile.state);
+    }
+  }, [board, theme.animation.revealFlashMs]);
+
+  useEffect(() => {
+    let frameId = 0;
+
+    const tick = () => {
+      const now = nowMs();
+      let hasActiveFlash = false;
+
+      for (const [key, until] of revealFlashUntilRef.current.entries()) {
+        if (until <= now) {
+          revealFlashUntilRef.current.delete(key);
+          continue;
+        }
+
+        hasActiveFlash = true;
+      }
+
+      if (!hasActiveFlash) {
+        return;
+      }
+
+      setAnimationTick((value) => value + 1);
+      frameId = requestAnimationFrame(tick);
+    };
+
+    tick();
+    return () => cancelAnimationFrame(frameId);
+  }, [board]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -226,61 +312,82 @@ export function BoardCanvas({
       return;
     }
 
+    const now = nowMs();
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-    ctx.fillStyle = "#071822";
+    ctx.fillStyle = theme.colors.canvasBackground;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     for (const tile of board.tiles) {
-      const left = tile.x * tileSize;
-      const top = tile.y * tileSize;
+      const left = tile.x * resolvedTileSize;
+      const top = tile.y * resolvedTileSize;
+      const key = `${tile.x}-${tile.y}`;
       const isHovered = hovered?.x === tile.x && hovered?.y === tile.y;
 
       if (tile.state === "hidden") {
-        ctx.fillStyle = "#113242";
+        ctx.fillStyle = theme.colors.hiddenTile;
       } else if (tile.state === "flagged") {
-        ctx.fillStyle = "#203744";
+        ctx.fillStyle = theme.colors.flaggedTile;
       } else if (tile.hasTransmitter) {
-        ctx.fillStyle = "#4c2b33";
+        ctx.fillStyle = theme.colors.transmitterTile;
       } else {
-        ctx.fillStyle = "#1f4958";
+        ctx.fillStyle = theme.colors.revealedTile;
       }
 
-      ctx.fillRect(left + 1, top + 1, tileSize - 2, tileSize - 2);
+      const tileInset = theme.padding.tileInset;
+      ctx.fillRect(left + tileInset, top + tileInset, resolvedTileSize - tileInset * 2, resolvedTileSize - tileInset * 2);
+
+      const revealUntil = revealFlashUntilRef.current.get(key);
+      if (tile.state === "revealed" && revealUntil && revealUntil > now) {
+        const t = (revealUntil - now) / theme.animation.revealFlashMs;
+        ctx.fillStyle = `rgba(${theme.colors.revealFlashRgb}, ${t * theme.animation.revealFlashAlpha})`;
+        ctx.fillRect(
+          left + tileInset,
+          top + tileInset,
+          resolvedTileSize - tileInset * 2,
+          resolvedTileSize - tileInset * 2
+        );
+      }
 
       if (tile.state === "flagged") {
-        drawFlagMarker(ctx, left, top, tileSize);
+        drawFlagMarker(ctx, left, top, resolvedTileSize, theme);
       }
 
       if (tile.state === "revealed" && tile.hasTransmitter) {
-        drawTransmitterMarker(ctx, left, top, tileSize);
+        drawTransmitterMarker(ctx, left, top, resolvedTileSize, theme);
       }
 
       if (tile.state === "revealed" && !tile.hasTransmitter) {
-        drawSafeTile(ctx, tile, left, top, tileSize, beamPadding);
+        drawSafeTile(ctx, tile, left, top, resolvedTileSize, beamPadding, theme);
       }
 
       if (isHovered) {
-        ctx.strokeStyle = "#83d8e8";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(left + 2, top + 2, tileSize - 4, tileSize - 4);
+        const hoverInset = theme.padding.hoverInset;
+        ctx.strokeStyle = theme.colors.hoverOutline;
+        ctx.lineWidth = theme.lineWidths.hover;
+        ctx.strokeRect(
+          left + hoverInset,
+          top + hoverInset,
+          resolvedTileSize - hoverInset * 2,
+          resolvedTileSize - hoverInset * 2
+        );
       }
     }
 
-    ctx.strokeStyle = "rgba(120, 198, 214, 0.55)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = theme.colors.gridLine;
+    ctx.lineWidth = theme.lineWidths.grid;
     ctx.beginPath();
     for (let x = 0; x <= board.width; x += 1) {
-      const px = x * tileSize + 0.5;
+      const px = x * resolvedTileSize + 0.5;
       ctx.moveTo(px, 0);
       ctx.lineTo(px, canvasHeight);
     }
     for (let y = 0; y <= board.height; y += 1) {
-      const py = y * tileSize + 0.5;
+      const py = y * resolvedTileSize + 0.5;
       ctx.moveTo(0, py);
       ctx.lineTo(canvasWidth, py);
     }
     ctx.stroke();
-  }, [beamPadding, board, canvasHeight, canvasWidth, hovered, tileSize]);
+  }, [animationTick, beamPadding, board, canvasHeight, canvasWidth, hovered, resolvedTileSize, theme]);
 
   function resolveTileFromEvent(event: MouseEvent<HTMLCanvasElement>): TileIndex | null {
     const canvas = canvasRef.current;
@@ -289,7 +396,7 @@ export function BoardCanvas({
     }
 
     const point = mapMouseEventToCanvasPoint(canvas, event);
-    return mapCanvasPointToTile(point, tileSize, board.width, board.height);
+    return mapCanvasPointToTile(point, resolvedTileSize, board.width, board.height);
   }
 
   function handleClick(event: MouseEvent<HTMLCanvasElement>): void {
@@ -327,13 +434,23 @@ export function BoardCanvas({
   }
 
   return (
-    <div className="board-canvas-wrap">
+    <div
+      className="board-canvas-wrap"
+      style={{
+        width: `${canvasWidth + theme.padding.shell * 2}px`,
+        maxWidth: "100%",
+        padding: `${theme.padding.shell}px`,
+        border: `1px solid ${theme.colors.shellBorder}`,
+        background: `linear-gradient(145deg, ${theme.colors.shellGradientStart} 0%, ${theme.colors.shellGradientEnd} 100%)`
+      }}
+    >
       <canvas
         ref={canvasRef}
         className="board-canvas"
         data-testid="board-canvas"
         width={canvasWidth}
         height={canvasHeight}
+        style={{ background: theme.colors.canvasBackground }}
         aria-label="signal-grid-canvas"
         onClick={handleClick}
         onContextMenu={handleContextMenu}

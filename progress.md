@@ -166,3 +166,24 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (25/25 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (generator v2)
+
+- Created branch `codex/feature/generator-v2`.
+- Upgraded generator to validation loop:
+  1. generate candidate board
+  2. run solver uniqueness check
+  3. accept only valid candidate (plus optional no-guess requirement)
+- Added difficulty scoring:
+  - `deductionSteps`
+  - `branchingFactor`
+  - `requiresGuess`
+- Added new generator APIs:
+  - `generateBoardV2(...)`
+  - `scoreBoardDifficulty(...)`
+  - backward-compatible `generateBoard(...)`
+- Added generator-v2 tests for uniqueness validation and reproducibility with validated generation.
+- Updated `ARCHITECTURE.md`, `TODO.md`, and `COMPLETED.md`.
+- Validation:
+  - `npm test` passed (28/28 tests).
+  - `npm run lint` passed.

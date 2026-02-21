@@ -39,6 +39,12 @@
   - seeded reproducibility support
   - signal computation integration
 - Added generator tests for transmitter count correctness, valid signal values, and seeded reproducibility.
+- Upgraded generator to v2:
+  - candidate loop with solver validation
+  - accept only uniquely solvable puzzles
+  - optional no-guess filter heuristic
+  - difficulty scoring (`deductionSteps`, `branchingFactor`, `requiresGuess`)
+- Added generator-v2 tests for uniqueness validation and deterministic validated generation.
 - Implemented solver v1 (brute force):
   - `solveBoard(board) -> solutions[]`
   - `hasUniqueSolution(board) -> boolean`

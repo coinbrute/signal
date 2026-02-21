@@ -28,8 +28,10 @@
   - Session orchestration and game flow coordination.
 - `src/generator`
   - Puzzle generation by difficulty and seed.
-  - Current v1 API:
-    - `generateBoard(width, height, transmitterCount, seed?)`
+  - Current v2 APIs:
+    - `generateBoard(width, height, transmitterCount, seedOrOptions?)`
+    - `generateBoardV2(width, height, transmitterCount, options?)`
+    - `scoreBoardDifficulty(puzzleBoard)`
 - `src/solver`
   - Validation and solveability checks for generated puzzles.
   - Current v1 API:
@@ -97,20 +99,31 @@ The core signal engine is intentionally deterministic and immutable:
 
 Given the same board state and transmitter positions, output signal counts are always identical.
 
-## Generator v1 Algorithm
+## Generator v2 Algorithm
 
-`generateBoard(width, height, transmitterCount, seed?)`:
+`generateBoardV2(width, height, transmitterCount, options)`:
 
 1. Validates transmitter count against board capacity.
-2. Builds an empty board with `createEmptyBoard`.
-3. Selects unique transmitter coordinates:
+2. Enters candidate loop up to `maxAttempts`.
+3. For each attempt:
+   - Builds an empty board with `createEmptyBoard`.
+   - Selects unique transmitter coordinates:
    - Uses Fisher-Yates shuffle over all cell indices.
    - Uses `Math.random` by default.
    - Uses a deterministic seeded PRNG when `seed` is provided.
-4. Applies transmitter coordinates using `placeTransmitters`.
-5. Computes signal counts using `computeSignals`.
+   - Applies transmitter coordinates with `placeTransmitters`.
+   - Computes signal counts with `computeSignals`.
+   - Builds a solver-facing puzzle board (safe tiles revealed, transmitters hidden).
+   - Uses `hasUniqueSolution` to reject non-unique candidates.
+   - Computes `difficulty` via `scoreBoardDifficulty`:
+     - `deductionSteps`
+     - `branchingFactor`
+     - `requiresGuess`
+   - Rejects candidate if `requireNoGuess` is enabled and `requiresGuess` is true.
+4. Accepts and returns first valid candidate.
 
-Seeded generation produces identical transmitter layouts and signal counts for the same inputs.
+`generateBoard(...)` remains backward-compatible and returns the accepted solved board.
+Seeded generation remains deterministic for accepted board + puzzle + difficulty metadata.
 
 ## Solver v1 Approach (Brute Force)
 
@@ -150,7 +163,7 @@ Seeded generation produces identical transmitter layouts and signal counts for t
 - Grid model tests explicitly validate board creation, tile access, and bounds validation.
 - Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
 - Game logic tests cover safe reveal, transmitter reveal, win detection, and flag correctness.
-- Generator tests cover transmitter count correctness, signal validity, and seeded reproducibility.
+- Generator tests cover count correctness, signal validity, reproducibility, and uniqueness validation.
 - Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.
 - UI tests for component behavior and player interactions.
 - End-to-end checks after gameplay loop integration.

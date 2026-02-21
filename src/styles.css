@@ -242,51 +242,22 @@ body {
   background: var(--control-bg-hover);
 }
 
-.grid-board {
-  display: grid;
-  gap: 0.3rem;
+.board-canvas-wrap {
   width: min(100%, 520px);
+  padding: 0.35rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--panel-border);
+  background: linear-gradient(145deg, #0a1f2a 0%, #103245 100%);
 }
 
-.tile {
-  aspect-ratio: 1 / 1;
-  border: 1px solid var(--tile-border);
-  border-radius: 0.25rem;
-  background: var(--tile-bg);
-  color: var(--control-text);
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  user-select: none;
-  transition:
-    background 180ms ease,
-    transform 120ms ease,
-    box-shadow 160ms ease;
-}
-
-.tile:hover {
-  background: var(--tile-bg-hover);
-  transform: translateY(-1px);
-}
-
-.tile-hovered {
-  box-shadow: 0 0 0 2px var(--tile-hover-ring);
-}
-
-.tile-revealed {
-  background: var(--tile-revealed-bg);
-  animation: reveal-pop 220ms ease-out;
-}
-
-.tile-flagged {
-  color: var(--tile-flag-text);
-  background: var(--tile-flag-bg);
-}
-
-.flag-icon {
-  font-size: 1.05rem;
-  display: inline-block;
-  transform: translateY(1px);
+.board-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.35rem;
+  background: #071822;
+  cursor: crosshair;
+  touch-action: none;
 }
 
 .celebration {
@@ -307,17 +278,6 @@ body {
   margin-top: 0.2rem;
   letter-spacing: 0.25rem;
   opacity: 0.85;
-}
-
-@keyframes reveal-pop {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.6;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 
 @keyframes celebration-pulse {
@@ -360,23 +320,7 @@ body {
     justify-content: center;
   }
 
-  .grid-board {
+  .board-canvas-wrap {
     width: 100%;
-    gap: 0.25rem;
-  }
-}
-
-@media (max-width: 430px) {
-  .app-shell {
-    padding: 1rem 0.65rem 1.45rem;
-  }
-
-  .header h1 {
-    font-size: 1.72rem;
-    letter-spacing: 0.06em;
-  }
-
-  .tile {
-    font-size: 0.9rem;
   }
 }

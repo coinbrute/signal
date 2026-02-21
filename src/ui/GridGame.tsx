@@ -1,9 +1,10 @@
-import { ChangeEvent, MouseEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { useGameTimer } from "../hooks/useGameTimer";
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useTheme } from "../hooks/useTheme";
+import { BoardCanvas } from "./components/BoardCanvas";
 import {
   buildPuzzleShareUrl,
   calculateAccuracy,
@@ -82,7 +83,6 @@ export function GridGame() {
   const [endlessScore, setEndlessScore] = useState(0);
   const [lastRoundScore, setLastRoundScore] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
-  const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const { theme, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound, playEffect } = useSoundEffects();
@@ -179,7 +179,8 @@ export function GridGame() {
         y: tile.y,
         state: tile.state,
         signalCount: tile.signalCount,
-        isBlocker: tile.isBlocker
+        isBlocker: tile.isBlocker,
+        contrib: tile.contrib
       }))
     };
 
@@ -221,7 +222,6 @@ export function GridGame() {
     setRoundStats(EMPTY_ROUND_STATS);
     setMoves(0);
     resetTimer();
-    setHoveredTileKey(null);
     setCopyStatus("idle");
 
     if (!options?.keepEndlessProgress) {
@@ -298,8 +298,7 @@ export function GridGame() {
     });
   }
 
-  function handleFlag(event: MouseEvent<HTMLButtonElement>, x: number, y: number): void {
-    event.preventDefault();
+  function handleFlag(x: number, y: number): void {
     const tileBefore = getTile(board, x, y);
     const nextBoard = markWonIfComplete(flagTile(board, x, y));
     const tileAfter = getTile(nextBoard, x, y);
@@ -502,47 +501,7 @@ export function GridGame() {
           </div>
         </section>
       ) : null}
-      <section
-        className="grid-board"
-        style={{ gridTemplateColumns: `repeat(${board.width}, minmax(0, 1fr))` }}
-        aria-label="signal-grid"
-      >
-        {board.tiles.map((tile) => {
-          const boardTile = getTile(board, tile.x, tile.y);
-          const isRevealed = boardTile.state === "revealed";
-          const isFlagged = boardTile.state === "flagged";
-
-          let label = "";
-          if (isFlagged) {
-            label = "⚑";
-          } else if (isRevealed && boardTile.hasTransmitter) {
-            label = "X";
-          } else if (isRevealed) {
-            label = String(boardTile.signalCount);
-          }
-
-          const key = `${tile.x}-${tile.y}`;
-          const isHovered = hoveredTileKey === key;
-
-          return (
-            <button
-              key={key}
-              type="button"
-              data-testid={`tile-${key}`}
-              aria-label={`tile-${key}`}
-              className={`tile ${isRevealed ? "tile-revealed" : ""} ${isFlagged ? "tile-flagged" : ""} ${
-                isHovered ? "tile-hovered" : ""
-              }`}
-              onClick={() => handleReveal(tile.x, tile.y)}
-              onContextMenu={(event) => handleFlag(event, tile.x, tile.y)}
-              onMouseEnter={() => setHoveredTileKey(key)}
-              onMouseLeave={() => setHoveredTileKey(null)}
-            >
-              {isFlagged ? <span className="flag-icon">{label}</span> : label}
-            </button>
-          );
-        })}
-      </section>
+      <BoardCanvas board={board} onReveal={handleReveal} onFlag={handleFlag} />
     </main>
   );
 }

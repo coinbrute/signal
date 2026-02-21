@@ -47,18 +47,18 @@ Short statement of what this sprint is expected to deliver.
 Visual and UX stabilization for the current gameplay loop.
 
 ### Tasks
-- [ ] Add manual puzzle-code input and load flow in UI.
+- [x] Add manual puzzle-code input and load flow in UI.
 - [ ] Add keyboard controls and accessibility shortcuts for reveal/flag.
 - [ ] Add reduced-motion and reduced-audio preference behavior.
 - [ ] Add/extend automated tests for the above UX/accessibility flows.
 
 ### Status
-`Planned`
+`In Progress`
 
 ### Owner (optional)
 
 ### Notes
 - Source planning docs: `docs/RELEASE_PLAN.md`, `docs/ROADMAP.md`.
+- Manual code loading completed with validation feedback and UI tests (`tests/ui/GridGame.test.tsx`).
 
 ### Completed Date
-

@@ -200,6 +200,36 @@ describe("GridGame", () => {
     expect(screen.getByTestId("puzzle-code")).toHaveTextContent(`Code: ${code}`);
   });
 
+  it("loads puzzle state from manual puzzle code input", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    const code = encodePuzzleCode({ difficulty: "hard", seed: 24680 });
+    fireEvent.change(screen.getByTestId("manual-code-input"), { target: { value: code } });
+    fireEvent.click(screen.getByTestId("manual-code-load-btn"));
+
+    await waitFor(() => {
+      const state = getGameState();
+      expect(state.difficulty).toBe("hard");
+      expect(state.seed).toBe(24680);
+    });
+    expect(screen.getByTestId("manual-code-status")).toHaveTextContent(`Loaded ${code}`);
+  });
+
+  it("shows invalid-code feedback when manual puzzle code cannot be parsed", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+    const previous = getGameState();
+
+    fireEvent.change(screen.getByTestId("manual-code-input"), { target: { value: "BAD-CODE" } });
+    fireEvent.click(screen.getByTestId("manual-code-load-btn"));
+
+    expect(screen.getByTestId("manual-code-status")).toHaveTextContent("Invalid puzzle code.");
+    const next = getGameState();
+    expect(next.difficulty).toBe(previous.difficulty);
+    expect(next.seed).toBe(previous.seed);
+  });
+
   it("copies a shareable puzzle link", async () => {
     const writeText = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
     Object.defineProperty(window.navigator, "clipboard", {

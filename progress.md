@@ -518,3 +518,17 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm run test` passed (80/80 tests)
   - `npm run bench` passed (2/2 tests)
+
+## 2026-02-21 (v1.2.0 task: manual puzzle-code load)
+
+- Implemented manual puzzle-code load flow in `src/ui/GridGame.tsx`:
+  - added `Load Code` input and action beside share controls
+  - added explicit decode validation via `decodePuzzleCode(...)`
+  - added success/error status messaging for load attempts
+- Updated styles in `src/styles.css` for new code-load controls.
+- Added tests in `tests/ui/GridGame.test.tsx`:
+  - manual code input can load target difficulty/seed
+  - invalid manual code shows validation feedback and does not mutate active puzzle selection
+- Validation:
+  - `npm run test -- tests/ui/GridGame.test.tsx` passed (14/14 tests)
+  - Playwright client validation artifacts: `output/web-game-v1-2-manual-code/`

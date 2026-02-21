@@ -10,6 +10,7 @@ import {
   calculateAccuracy,
   calculateRoundScore,
   createPuzzleSession,
+  decodePuzzleCode,
   DIFFICULTY_PRESETS,
   DIFFICULTY_PRESET_ORDER,
   DifficultyPresetKey,
@@ -20,6 +21,7 @@ import {
 } from "../game";
 
 type CopyStatus = "idle" | "copied" | "error";
+type PuzzleLoadStatus = "idle" | "loaded" | "error";
 type PlayMode = "classic" | "endless";
 
 interface RoundStats {
@@ -84,6 +86,9 @@ export function GridGame() {
   const [lastRoundScore, setLastRoundScore] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const [manualCodeInput, setManualCodeInput] = useState("");
+  const [puzzleLoadStatus, setPuzzleLoadStatus] = useState<PuzzleLoadStatus>("idle");
+  const [puzzleLoadMessage, setPuzzleLoadMessage] = useState("");
   const { theme, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound, playEffect } = useSoundEffects();
   const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
@@ -147,6 +152,10 @@ export function GridGame() {
     });
     window.history.replaceState({}, "", url);
   }, [difficultyKey, puzzleSeed]);
+
+  useEffect(() => {
+    setManualCodeInput(puzzleCode);
+  }, [puzzleCode]);
 
   useEffect(() => {
     const payload = {
@@ -413,6 +422,22 @@ export function GridGame() {
     }
   }
 
+  function handleManualCodeLoad(): void {
+    const decoded = decodePuzzleCode(manualCodeInput);
+    if (!decoded) {
+      setPuzzleLoadStatus("error");
+      setPuzzleLoadMessage("Invalid puzzle code.");
+      return;
+    }
+
+    playEffect("ui");
+    setDifficultyKey(decoded.difficulty);
+    setPuzzleSeed(decoded.seed);
+    refreshBoard(decoded.difficulty, decoded.seed);
+    setPuzzleLoadStatus("loaded");
+    setPuzzleLoadMessage(`Loaded ${encodePuzzleCode(decoded)}`);
+  }
+
   return (
     <main className="app-shell">
       <header className="header">
@@ -465,6 +490,37 @@ export function GridGame() {
           {copyStatus === "error" ? (
             <span className="share-status share-status-error" data-testid="copy-link-status">
               Clipboard unavailable
+            </span>
+          ) : null}
+        </div>
+        <div className="code-load-row">
+          <label htmlFor="manual-code-input">Load Code:</label>
+          <input
+            id="manual-code-input"
+            data-testid="manual-code-input"
+            type="text"
+            value={manualCodeInput}
+            onChange={(event) => setManualCodeInput(event.target.value)}
+            placeholder="S1-easy-ABC"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
+          <button
+            type="button"
+            className="share-btn"
+            data-testid="manual-code-load-btn"
+            onClick={handleManualCodeLoad}
+          >
+            Load
+          </button>
+          {puzzleLoadStatus === "loaded" ? (
+            <span className="share-status" data-testid="manual-code-status">
+              {puzzleLoadMessage}
+            </span>
+          ) : null}
+          {puzzleLoadStatus === "error" ? (
+            <span className="share-status share-status-error" data-testid="manual-code-status">
+              {puzzleLoadMessage}
             </span>
           ) : null}
         </div>

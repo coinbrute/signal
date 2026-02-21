@@ -158,6 +158,29 @@ body {
   font-size: 0.9rem;
 }
 
+.code-load-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.code-load-row label {
+  font-weight: 600;
+}
+
+.code-load-row input {
+  border: 1px solid var(--control-border);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.45rem;
+  min-width: 9.5rem;
+  background: var(--control-bg);
+  color: var(--control-text);
+}
+
 .share-btn {
   border: 1px solid var(--control-border);
   background: var(--control-bg);

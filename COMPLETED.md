@@ -158,3 +158,13 @@
   - `tests/core/visualCorrectness.test.ts`
   - validates `signalCount === contrib.n + contrib.s + contrib.e + contrib.w` for non-transmitter tiles
   - runs across seeded random board layouts and seeded generator outputs
+
+## 2026-02-21 (v1.2.0 sprint)
+
+- Added manual puzzle-code loading flow to `GridGame`:
+  - `Load Code` input + action
+  - decode/validation via `decodePuzzleCode(...)`
+  - success/error status feedback in UI
+- Added UI tests for manual code load behavior:
+  - successful in-app code load updates difficulty/seed
+  - invalid code shows explicit validation feedback and preserves current puzzle state

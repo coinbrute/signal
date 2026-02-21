@@ -143,3 +143,10 @@
   - crossing-node dot accents
   - direction-aware arrowheads scaled by tile size
 - Extended geometry tests with directed ordering + arrowhead point coverage.
+- Added UI polish pack:
+  - responsive canvas sizing on viewport resize
+  - tile size scaling based on board dimensions
+  - centralized visual constants + sizing rules in `src/ui/theme.ts`
+  - system-sans typography consistency for canvas numbers
+  - subtle reveal flash animation and hover tile outline polish
+- Added lightweight tests in `tests/ui/theme.test.ts` for theme constants and sizing calculations.

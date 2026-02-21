@@ -62,6 +62,10 @@
 - `src/ui`
   - React components and rendering layer.
   - Current baseline: `GridGame` + `BoardCanvas` Canvas 2D renderer for reveal/flag/restart/share loop.
+  - Theme module:
+    - `src/ui/theme.ts`
+    - central source for canvas colors, line widths, padding, font sizing, and animation durations
+    - responsive sizing helpers (`calculateCanvasBudget`, `calculateTileSize`, `calculateCanvasSizing`)
   - Canvas renderer:
     - `src/ui/components/BoardCanvas.tsx`
     - click/context-menu tile mapping from mouse coordinates
@@ -104,6 +108,8 @@
   - `placeTransmitters`
   - `computeSignals`
 - `BoardCanvas` renders board state on a single Canvas 2D surface:
+  - tile size scales from board dimensions + viewport width using `src/ui/theme.ts` sizing helpers.
+  - responsive canvas width is capped by computed pixel budget and scales cleanly on resize.
   - hidden tiles: dark fill
   - flagged tiles: marker glyph
   - revealed transmitter tiles: highlighted danger marker
@@ -113,6 +119,8 @@
     - lane alpha variation + subtle glow strokes for multi-lane readability
     - tiny crossing node dots when vertical/horizontal beams intersect
     - direction-aware arrowheads with `tileSize`-scaled geometry
+    - subtle reveal flash animation on newly revealed tiles
+    - hover outline accent for hovered tile
     - centered numeric `signalCount`
 - Tile interactions (mapped from canvas pixel coordinates):
   - Left click: `revealTile(board, x, y)`
@@ -379,6 +387,9 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
 - BoardCanvas tests validate:
   - mouse-to-tile mapping
   - canvas draw-path invocation for revealed beam tiles
+- UI theme tests validate:
+  - constant sanity
+  - tile/canvas sizing clamp behavior
 - Difficulty preset tests validate config bounds and scaling order.
 - Puzzle code tests validate round-trip encode/decode and URL parsing.
 - Puzzle session tests validate deterministic board generation for the same seed.

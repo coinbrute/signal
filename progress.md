@@ -452,3 +452,30 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test -- tests/ui/render/laserGeometry.test.ts tests/ui/components/BoardCanvas.test.tsx` passed (14/14 tests)
   - `npm run lint` passed
+
+## 2026-02-21 (ui polish pack)
+
+- Created branch `codex/feature/ui-polish-pack`.
+- Added `src/ui/theme.ts` as a single visual/sizing source for canvas rendering:
+  - colors
+  - line widths
+  - padding
+  - font settings
+  - reveal animation timing
+  - responsive sizing helpers:
+    - `calculateCanvasBudget(...)`
+    - `calculateTileSize(...)`
+    - `calculateCanvasSizing(...)`
+- Updated `BoardCanvas` to use theme constants and sizing helpers:
+  - responsive tile size recalculation from board dimensions + viewport width
+  - resize listener-driven canvas reflow
+  - subtle reveal flash animation for newly revealed tiles
+  - hover outline accent retained and themed
+- Updated exports in `src/ui/index.ts` to include theme helpers/types.
+- Added tests:
+  - `tests/ui/theme.test.ts` for constants and sizing calculations
+  - updated `tests/ui/GridGame.test.tsx` default canvas-size assertion to use `calculateTileSize(...)`
+- Validation:
+  - `npm test -- tests/ui/theme.test.ts tests/ui/components/BoardCanvas.test.tsx tests/ui/GridGame.test.tsx` passed (22/22 tests)
+  - `npm run lint` passed
+  - browser validation artifacts in `output/web-game-ui-polish-pack/` (`shot-0.png`, `shot-1.png`, `state-0.json`, `state-1.json`)

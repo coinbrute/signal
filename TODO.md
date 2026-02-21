@@ -25,6 +25,7 @@
 - [x] Replace div-grid renderer with Canvas 2D implementation.
 - [x] Integrate directional beam overlay using `src/ui/render/laserGeometry.ts`.
 - [x] Add laser visual-clarity pass (lane styling, crossing order, optional direction arrowheads).
+- [x] Centralize canvas visuals and sizing logic in `src/ui/theme.ts`.
 - [ ] Move UI state into Zustand store.
 - [ ] Tune preset constraints for stricter hard/expert deduction depth targets.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.

@@ -45,6 +45,13 @@ After `computeSignals(board)`, every tile exposes:
 ## Canvas Renderer
 
 - `src/ui/components/BoardCanvas.tsx` is the active board renderer.
+- `src/ui/theme.ts` is the single source for visual constants:
+  - colors
+  - line widths
+  - padding
+  - font sizing
+  - animation timing
+  - responsive sizing helpers
 - Rendering behavior:
   - draws dark board background and thin grid lines
   - hidden tiles use dark fill
@@ -56,6 +63,12 @@ After `computeSignals(board)`, every tile exposes:
     - crossing points between vertical/horizontal beams draw a tiny node dot
     - optional directionality arrowheads are drawn at the beam's far end; size scales with `tileSize`
     - centered `signalCount` is drawn last for legibility
+  - newly revealed tiles apply a short fade flash for clarity
+  - hovered tile shows an outline accent
+- Sizing behavior:
+  - tile size is computed from board dimensions and viewport width (`calculateTileSize(...)`)
+  - canvas pixel dimensions are computed from tile size (`calculateCanvasSizing(...)`)
+  - renderer updates size on viewport resize
 - Input behavior:
   - left click maps canvas coordinates to tile index and reveals
   - right click maps coordinates and flags (context menu prevented)

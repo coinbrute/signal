@@ -32,6 +32,9 @@
     - `generateBoard(width, height, transmitterCount, seed?)`
 - `src/solver`
   - Validation and solveability checks for generated puzzles.
+  - Current v1 API:
+    - `solveBoard(board) -> Position[][]`
+    - `hasUniqueSolution(board) -> boolean`
 - `src/state`
   - App-level state management (planned: Zustand).
 - `src/ui`
@@ -109,6 +112,23 @@ Given the same board state and transmitter positions, output signal counts are a
 
 Seeded generation produces identical transmitter layouts and signal counts for the same inputs.
 
+## Solver v1 Approach (Brute Force)
+
+`solveBoard(board)` enumerates transmitter placements compatible with the currently known state:
+
+1. Extracts constraints from revealed tiles:
+   - each revealed tile must keep its observed `signalCount`.
+2. Treats flagged tiles as fixed transmitter positions.
+3. Treats hidden, non-blocker tiles as optional transmitter candidates.
+4. Runs exhaustive include/exclude search across candidate tiles.
+5. For each candidate placement:
+   - applies placement via `placeTransmitters`
+   - recomputes counts via `computeSignals`
+   - accepts the placement if all revealed tile counts match observed constraints.
+6. Returns all matching placements in deterministic order.
+
+`hasUniqueSolution(board)` runs the same search with an early stop after two solutions.
+
 ## Reveal / Flag Rules
 
 - `revealTile(board, x, y)`:
@@ -131,5 +151,6 @@ Seeded generation produces identical transmitter layouts and signal counts for t
 - Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
 - Game logic tests cover safe reveal, transmitter reveal, win detection, and flag correctness.
 - Generator tests cover transmitter count correctness, signal validity, and seeded reproducibility.
+- Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.
 - UI tests for component behavior and player interactions.
 - End-to-end checks after gameplay loop integration.

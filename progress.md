@@ -149,3 +149,20 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (21/21 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (solver v1)
+
+- Created branch `codex/feature/solver`.
+- Implemented `src/solver/bruteForceSolver.ts`:
+  - `solveBoard(board)` returning all valid transmitter placements
+  - `hasUniqueSolution(board)` via early-stop search
+- Integrated solver exports in `src/solver/index.ts`.
+- Added solver tests in `tests/solver/bruteForceSolver.test.ts` for:
+  - unique known-board deduction
+  - ambiguous known-board enumeration
+  - blocker-aware constraint evaluation
+  - flagged tile as fixed transmitter constraint
+- Updated architecture and tracker docs for solver approach.
+- Validation:
+  - `npm test` passed (25/25 tests).
+  - `npm run lint` passed.

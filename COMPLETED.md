@@ -39,3 +39,8 @@
   - seeded reproducibility support
   - signal computation integration
 - Added generator tests for transmitter count correctness, valid signal values, and seeded reproducibility.
+- Implemented solver v1 (brute force):
+  - `solveBoard(board) -> solutions[]`
+  - `hasUniqueSolution(board) -> boolean`
+  - exhaustive placement search using revealed signal constraints
+- Added solver tests with known boards for unique/ambiguous solutions, blocker stopping behavior, and flagged-tile fixed constraints.

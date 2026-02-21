@@ -7,7 +7,7 @@
 - [x] 3. Signal propagation module refinement + edge-case suite
 - [ ] 4. Reveal mechanics UX rules (chording, safe-open helpers, mistakes handling)
 - [x] 5. Puzzle generator (v1 random + seeded reproducible)
-- [ ] 6. Solver for puzzle validation
+- [x] 6. Solver for puzzle validation (v1 brute force)
 - [ ] 7. UI (React + Canvas 2D + state store)
 - [ ] 8. Difficulty scaling system
 - [ ] 9. Leaderboard-ready architecture (local abstractions, no backend yet)
@@ -24,3 +24,4 @@
 - [ ] Replace div-grid renderer with Canvas 2D implementation.
 - [ ] Move UI state into Zustand store.
 - [ ] Evolve generator from random placement to difficulty-aware constrained generation.
+- [ ] Optimize solver with constraint propagation/pruning beyond brute force.

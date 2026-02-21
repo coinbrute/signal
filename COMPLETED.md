@@ -81,3 +81,11 @@
   - puzzle-code encode/decode + URL parse behavior
   - deterministic same-seed puzzle session generation
   - UI URL-load and copy-link behavior
+- Optimized solver and generator performance:
+  - replaced solver leaf recomputation loop with incremental constraint-based backtracking + pruning
+  - added contribution precomputation and remaining-capacity pruning for faster uniqueness and solve checks
+  - reduced generator hot-path allocations using index-based typed arrays and partial shuffle sampling
+- Added benchmark coverage:
+  - `npm run bench`
+  - medium-board generation budget validation (`<200ms`)
+  - medium solver throughput validation

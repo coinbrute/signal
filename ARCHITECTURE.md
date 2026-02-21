@@ -198,6 +198,9 @@ Given the same board state and transmitter positions, output signal counts are a
 
 `generateBoard(...)` remains backward-compatible and returns the accepted solved board.
 Seeded generation remains deterministic for accepted board + puzzle + difficulty metadata.
+Hot-path optimizations:
+- partial Fisher-Yates sampling for transmitter placement (`O(k)` swaps for `k` transmitters instead of full-array shuffle).
+- index-based deduction bookkeeping (`Uint8Array`/`Uint16Array`) to avoid per-tile string-key maps/sets in scoring loops.
 
 ## Solver v1 Approach (Brute Force)
 
@@ -215,6 +218,21 @@ Seeded generation remains deterministic for accepted board + puzzle + difficulty
 6. Returns all matching placements in deterministic order.
 
 `hasUniqueSolution(board)` runs the same search with an early stop after two solutions.
+
+## Solver v2 Optimization
+
+`solveBoard(board)` now uses an incremental constraint solver instead of full board recomputation per branch:
+
+1. Build revealed-tile constraints once (`expectedSignalCount` per revealed tile).
+2. Precompute, for each candidate transmitter tile, the constraint indexes it can affect.
+3. Precompute suffix "remaining potential" counts per constraint for branch pruning.
+4. Backtrack over include/exclude candidate choices while tracking running constraint counts.
+5. Prune immediately when:
+   - a running count exceeds expected value, or
+   - even with all remaining contributors the expected value cannot be reached.
+6. Emit solutions only when all constraints are exactly satisfied.
+
+This keeps deterministic output while avoiding repeated `placeTransmitters + computeSignals` calls at every search leaf.
 
 ## Reveal / Flag Rules
 
@@ -243,4 +261,7 @@ Seeded generation remains deterministic for accepted board + puzzle + difficulty
 - Difficulty preset tests validate config bounds and scaling order.
 - Puzzle code tests validate round-trip encode/decode and URL parsing.
 - Puzzle session tests validate deterministic board generation for the same seed.
+- Performance benchmark tests validate:
+  - medium-board generator latency budget (<200ms)
+  - solver throughput on medium puzzle constraints
 - End-to-end checks after gameplay loop integration.

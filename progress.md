@@ -262,3 +262,28 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (43/43 tests)
   - `npm run lint` passed
+
+## 2026-02-21 (performance)
+
+- Created branch `codex/feature/performance`.
+- Optimized solver in `src/solver/bruteForceSolver.ts`:
+  - moved from full-board recomputation per branch to incremental constraint tracking
+  - precomputed candidate-to-constraint contribution vectors
+  - added remaining-capacity pruning to cut impossible branches early
+  - retained deterministic solution ordering semantics
+- Optimized generator in `src/generator/boardGenerator.ts`:
+  - switched to partial Fisher-Yates sampling for transmitter picks
+  - replaced string key maps/sets in difficulty scoring with typed-array index bookkeeping
+- Added benchmark tests:
+  - `tests/performance/generatorPerformance.test.ts` (medium generation under 200ms)
+  - `tests/performance/solverPerformance.test.ts` (solver throughput guard)
+- Added benchmark command in `package.json`:
+  - `npm run bench`
+- Browser validation:
+  - ran `scripts_web_game_playwright_client.js`
+  - artifacts in `output/web-game-performance/` (`shot-0.png`, `state-0.json`)
+  - no runtime error artifact emitted
+- Validation:
+  - `npm test` passed (45/45 tests)
+  - `npm run bench` passed (2/2 benchmark tests)
+  - `npm run lint` passed

@@ -32,6 +32,26 @@ body {
   margin-bottom: 0.8rem;
 }
 
+.mode-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+}
+
+.mode-row label {
+  font-weight: 600;
+}
+
+.mode-row select {
+  border: 1px solid #5a8e98;
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.45rem;
+  background: #f4fdff;
+  color: #12363d;
+}
+
 .difficulty-row {
   display: flex;
   align-items: center;
@@ -91,6 +111,23 @@ body {
   color: #8a2424;
 }
 
+.endless-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  color: #204b53;
+  font-size: 0.92rem;
+}
+
+.endless-row span {
+  background: rgba(235, 251, 255, 0.75);
+  border: 1px solid #9ec8d1;
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.5rem;
+}
+
 .status-row {
   display: flex;
   align-items: center;
@@ -114,6 +151,20 @@ body {
   padding: 0.45rem 0.8rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.hint-btn {
+  border: 1px solid #2f656f;
+  background: #f7fefd;
+  color: #12363d;
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hint-btn:hover {
+  background: #e8f7f5;
 }
 
 .restart-btn:hover {

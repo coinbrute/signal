@@ -20,3 +20,6 @@ export {
   readPuzzleCodeFromUrl
 } from "./puzzleCode";
 export type { PuzzleCodePayload } from "./puzzleCode";
+
+export { calculateAccuracy, calculateRoundScore } from "./endlessScoring";
+export type { RoundScoreInput } from "./endlessScoring";

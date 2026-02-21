@@ -1,9 +1,11 @@
 import { ChangeEvent, MouseEvent, useEffect, useMemo, useState } from "react";
-import { getTile } from "../core/gridModel";
+import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { useGameTimer } from "../hooks/useGameTimer";
 import {
   buildPuzzleShareUrl,
+  calculateAccuracy,
+  calculateRoundScore,
   createPuzzleSession,
   DIFFICULTY_PRESETS,
   DIFFICULTY_PRESET_ORDER,
@@ -15,11 +17,26 @@ import {
 } from "../game";
 
 type CopyStatus = "idle" | "copied" | "error";
+type PlayMode = "classic" | "endless";
+
+interface RoundStats {
+  safeReveals: number;
+  flagPlacements: number;
+  correctFlags: number;
+  hintsUsed: number;
+}
 
 interface InitialSelection {
   difficulty: DifficultyPresetKey;
   seed: number;
 }
+
+const EMPTY_ROUND_STATS: RoundStats = {
+  safeReveals: 0,
+  flagPlacements: 0,
+  correctFlags: 0,
+  hintsUsed: 0
+};
 
 function resolveInitialSelection(): InitialSelection {
   if (typeof window !== "undefined") {
@@ -52,11 +69,16 @@ function markWonIfComplete(board: Board): Board {
 
 export function GridGame() {
   const [initialSelection] = useState<InitialSelection>(() => resolveInitialSelection());
+  const [playMode, setPlayMode] = useState<PlayMode>("classic");
   const [difficultyKey, setDifficultyKey] = useState<DifficultyPresetKey>(initialSelection.difficulty);
   const [puzzleSeed, setPuzzleSeed] = useState(initialSelection.seed);
   const [session, setSession] = useState<PuzzleSession>(() =>
     createPuzzleSession(initialSelection.difficulty, initialSelection.seed)
   );
+  const [roundStats, setRoundStats] = useState<RoundStats>(EMPTY_ROUND_STATS);
+  const [endlessRound, setEndlessRound] = useState(1);
+  const [endlessScore, setEndlessScore] = useState(0);
+  const [lastRoundScore, setLastRoundScore] = useState<number | null>(null);
   const [moves, setMoves] = useState(0);
   const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
@@ -81,6 +103,14 @@ export function GridGame() {
       seed: puzzleSeed
     });
   }, [difficultyKey, puzzleSeed]);
+  const roundAccuracy = useMemo(
+    () =>
+      calculateAccuracy({
+        elapsedSeconds,
+        ...roundStats
+      }),
+    [elapsedSeconds, roundStats]
+  );
 
   const statusText = useMemo(() => {
     if (board.status === "lost") {
@@ -118,10 +148,16 @@ export function GridGame() {
     const payload = {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
+      playMode,
       difficulty: difficultyKey,
       seed: puzzleSeed,
       puzzleCode,
       shareUrl,
+      roundStats,
+      roundAccuracy,
+      endlessRound,
+      endlessScore,
+      lastRoundScore,
       targetDeductionDepth: activePreset.deductionDepth,
       generatorAttempts: session.attempts,
       relaxedConstraints: session.relaxedConstraints,
@@ -152,53 +188,128 @@ export function GridGame() {
     activePreset.deductionDepth,
     board,
     difficultyKey,
+    endlessRound,
+    endlessScore,
     elapsedSeconds,
+    lastRoundScore,
+    playMode,
     moves,
     puzzleCode,
     puzzleSeed,
+    roundAccuracy,
+    roundStats,
     session.attempts,
     session.relaxedConstraints,
     session.score,
     shareUrl
   ]);
 
-  function handleReveal(x: number, y: number): void {
-    const tileBefore = getTile(board, x, y);
-    const result = revealTile(board, x, y);
-    const nextBoard = markWonIfComplete(result.board);
-    setSession((current) => ({
-      ...current,
-      board: nextBoard
-    }));
-
-    const tileAfter = getTile(nextBoard, x, y);
-    if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
-      setMoves((value) => value + 1);
-    }
-  }
-
-  function handleFlag(event: MouseEvent<HTMLButtonElement>, x: number, y: number): void {
-    event.preventDefault();
-    setSession((current) => {
-      const currentTile = getTile(current.board, x, y);
-      const next = markWonIfComplete(flagTile(current.board, x, y));
-      const nextTile = getTile(next, x, y);
-      if (currentTile.state !== nextTile.state || current.board.status !== next.status) {
-        setMoves((value) => value + 1);
-      }
-      return {
-        ...current,
-        board: next
-      };
-    });
-  }
-
-  function refreshBoard(nextDifficulty: DifficultyPresetKey, nextSeed: number): void {
+  function refreshBoard(
+    nextDifficulty: DifficultyPresetKey,
+    nextSeed: number,
+    options?: { keepEndlessProgress?: boolean }
+  ): void {
     setSession(createPuzzleSession(nextDifficulty, nextSeed));
+    setRoundStats(EMPTY_ROUND_STATS);
     setMoves(0);
     resetTimer();
     setHoveredTileKey(null);
     setCopyStatus("idle");
+
+    if (!options?.keepEndlessProgress) {
+      setEndlessRound(1);
+      setEndlessScore(0);
+      setLastRoundScore(null);
+    }
+  }
+
+  function advanceEndlessRound(nextStats: RoundStats): void {
+    const roundScore = calculateRoundScore({
+      elapsedSeconds,
+      ...nextStats
+    });
+    setEndlessScore((value) => value + roundScore);
+    setLastRoundScore(roundScore);
+    setEndlessRound((value) => value + 1);
+
+    const nextSeed = (puzzleSeed + 1) >>> 0;
+    setPuzzleSeed(nextSeed);
+    refreshBoard(difficultyKey, nextSeed, { keepEndlessProgress: true });
+  }
+
+  function shouldAdvanceEndless(nextBoard: Board, nextStats: RoundStats): boolean {
+    if (playMode !== "endless") {
+      return false;
+    }
+
+    if (board.status === "won" || nextBoard.status !== "won") {
+      return false;
+    }
+
+    advanceEndlessRound(nextStats);
+    return true;
+  }
+
+  function handleReveal(x: number, y: number): void {
+    const tileBefore = getTile(board, x, y);
+    const result = revealTile(board, x, y);
+    const nextBoard = markWonIfComplete(result.board);
+    const tileAfter = getTile(nextBoard, x, y);
+    let nextStats = roundStats;
+    if (
+      tileBefore.state !== tileAfter.state &&
+      tileAfter.state === "revealed" &&
+      !tileAfter.hasTransmitter
+    ) {
+      nextStats = {
+        ...roundStats,
+        safeReveals: roundStats.safeReveals + 1
+      };
+      setRoundStats(nextStats);
+    }
+
+    if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
+      setMoves((value) => value + 1);
+    }
+
+    if (shouldAdvanceEndless(nextBoard, nextStats)) {
+      return;
+    }
+
+    setSession({
+      ...session,
+      board: nextBoard
+    });
+  }
+
+  function handleFlag(event: MouseEvent<HTMLButtonElement>, x: number, y: number): void {
+    event.preventDefault();
+    const tileBefore = getTile(board, x, y);
+    const nextBoard = markWonIfComplete(flagTile(board, x, y));
+    const tileAfter = getTile(nextBoard, x, y);
+
+    let nextStats = roundStats;
+    if (tileBefore.state === "hidden" && tileAfter.state === "flagged") {
+      nextStats = {
+        ...roundStats,
+        flagPlacements: roundStats.flagPlacements + 1,
+        correctFlags: roundStats.correctFlags + (tileBefore.hasTransmitter ? 1 : 0)
+      };
+      setRoundStats(nextStats);
+    }
+
+    if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
+      setMoves((value) => value + 1);
+    }
+
+    if (shouldAdvanceEndless(nextBoard, nextStats)) {
+      return;
+    }
+
+    setSession({
+      ...session,
+      board: nextBoard
+    });
   }
 
   function handleRestart(): void {
@@ -213,6 +324,56 @@ export function GridGame() {
     setDifficultyKey(nextDifficulty);
     setPuzzleSeed(nextSeed);
     refreshBoard(nextDifficulty, nextSeed);
+  }
+
+  function handleModeChange(event: ChangeEvent<HTMLSelectElement>): void {
+    const nextMode = event.target.value as PlayMode;
+    if (nextMode === playMode) {
+      return;
+    }
+
+    setPlayMode(nextMode);
+    const nextSeed = getDefaultSeedForDifficulty(difficultyKey);
+    setPuzzleSeed(nextSeed);
+    refreshBoard(difficultyKey, nextSeed);
+  }
+
+  function handleHint(): void {
+    if (board.status !== "in-progress") {
+      return;
+    }
+
+    const hintTile = board.tiles.find(
+      (tile) => tile.state === "hidden" && !tile.hasTransmitter && !tile.isBlocker
+    );
+    if (!hintTile) {
+      return;
+    }
+
+    const tileBefore = getTile(board, hintTile.x, hintTile.y);
+    const result = revealTile(board, hintTile.x, hintTile.y);
+    const nextBoard = markWonIfComplete(result.board);
+    const tileAfter = getTile(nextBoard, hintTile.x, hintTile.y);
+
+    let nextStats = roundStats;
+    if (tileBefore.state !== tileAfter.state) {
+      nextStats = {
+        ...roundStats,
+        safeReveals: roundStats.safeReveals + (tileAfter.hasTransmitter ? 0 : 1),
+        hintsUsed: roundStats.hintsUsed + 1
+      };
+      setRoundStats(nextStats);
+      setMoves((value) => value + 1);
+    }
+
+    if (shouldAdvanceEndless(nextBoard, nextStats)) {
+      return;
+    }
+
+    setSession({
+      ...session,
+      board: nextBoard
+    });
   }
 
   async function handleCopyLink(): Promise<void> {
@@ -234,6 +395,13 @@ export function GridGame() {
       <header className="header">
         <h1>SIGNAL</h1>
         <p>Left click to reveal. Right click to flag suspected transmitters.</p>
+        <div className="mode-row">
+          <label htmlFor="mode-select">Mode:</label>
+          <select id="mode-select" data-testid="mode-select" value={playMode} onChange={handleModeChange}>
+            <option value="classic">Classic</option>
+            <option value="endless">Endless</option>
+          </select>
+        </div>
         <div className="difficulty-row">
           <label htmlFor="difficulty-select">Difficulty:</label>
           <select
@@ -270,11 +438,25 @@ export function GridGame() {
           ) : null}
         </div>
       </header>
+      {playMode === "endless" ? (
+        <section className="endless-row" data-testid="endless-panel">
+          <span data-testid="endless-round">Round: {endlessRound}</span>
+          <span data-testid="endless-score">Score: {endlessScore}</span>
+          <span data-testid="endless-accuracy">Accuracy: {Math.round(roundAccuracy * 100)}%</span>
+          <span data-testid="endless-hints">Hints: {roundStats.hintsUsed}</span>
+          {lastRoundScore !== null ? (
+            <span data-testid="endless-last-score">Last Round: +{lastRoundScore}</span>
+          ) : null}
+        </section>
+      ) : null}
       <section className="status-row">
         <strong data-testid="status-text">{statusText}</strong>
         <div className="meta-row">
           <span data-testid="timer-text">Time: {elapsedSeconds}s</span>
           <span data-testid="moves-text">Moves: {moves}</span>
+          <button type="button" className="hint-btn" data-testid="hint-btn" onClick={handleHint}>
+            Hint
+          </button>
           <button type="button" className="restart-btn" onClick={handleRestart}>
             Restart
           </button>

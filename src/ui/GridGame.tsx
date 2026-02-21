@@ -1,56 +1,38 @@
 import { ChangeEvent, MouseEvent, useEffect, useMemo, useState } from "react";
-import { Board, getTile } from "../core/gridModel";
+import { getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
-import { DifficultyScore, generateBoardV2 } from "../generator/boardGenerator";
 import { useGameTimer } from "../hooks/useGameTimer";
-import { DIFFICULTY_PRESETS, DIFFICULTY_PRESET_ORDER, DifficultyPresetKey } from "../game";
+import {
+  buildPuzzleShareUrl,
+  createPuzzleSession,
+  DIFFICULTY_PRESETS,
+  DIFFICULTY_PRESET_ORDER,
+  DifficultyPresetKey,
+  encodePuzzleCode,
+  getDefaultSeedForDifficulty,
+  PuzzleSession,
+  readPuzzleCodeFromUrl
+} from "../game";
 
-const PRESET_SEEDS: Record<DifficultyPresetKey, number> = {
-  easy: 1201,
-  medium: 2201,
-  hard: 3201,
-  expert: 4201
-};
+type CopyStatus = "idle" | "copied" | "error";
 
-interface GameSession {
-  board: Board;
-  score: DifficultyScore;
-  attempts: number;
+interface InitialSelection {
+  difficulty: DifficultyPresetKey;
+  seed: number;
 }
 
-function buildSession(difficulty: DifficultyPresetKey, generationIndex: number): GameSession {
-  const preset = DIFFICULTY_PRESETS[difficulty];
-  const seed = PRESET_SEEDS[difficulty] + generationIndex;
-
-  const strictCandidate = () =>
-    generateBoardV2(preset.width, preset.height, preset.transmitters, {
-      seed,
-      maxAttempts: preset.maxAttempts,
-      requireNoGuess: preset.requireNoGuess,
-      minDeductionDepth: preset.deductionDepth
-    });
-
-  try {
-    const candidate = strictCandidate();
-    return {
-      board: candidate.board,
-      score: candidate.difficulty,
-      attempts: candidate.attempts
-    };
-  } catch {
-    const relaxed = generateBoardV2(preset.width, preset.height, preset.transmitters, {
-      seed,
-      maxAttempts: preset.maxAttempts * 2,
-      requireNoGuess: false,
-      minDeductionDepth: 0
-    });
-
-    return {
-      board: relaxed.board,
-      score: relaxed.difficulty,
-      attempts: relaxed.attempts
-    };
+function resolveInitialSelection(): InitialSelection {
+  if (typeof window !== "undefined") {
+    const decoded = readPuzzleCodeFromUrl(window.location.href);
+    if (decoded) {
+      return decoded;
+    }
   }
+
+  return {
+    difficulty: "easy",
+    seed: getDefaultSeedForDifficulty("easy")
+  };
 }
 
 function markWonIfComplete(board: Board): Board {
@@ -69,14 +51,36 @@ function markWonIfComplete(board: Board): Board {
 }
 
 export function GridGame() {
-  const [difficultyKey, setDifficultyKey] = useState<DifficultyPresetKey>("easy");
-  const [generationIndex, setGenerationIndex] = useState(0);
-  const [session, setSession] = useState<GameSession>(() => buildSession("easy", 0));
+  const [initialSelection] = useState<InitialSelection>(() => resolveInitialSelection());
+  const [difficultyKey, setDifficultyKey] = useState<DifficultyPresetKey>(initialSelection.difficulty);
+  const [puzzleSeed, setPuzzleSeed] = useState(initialSelection.seed);
+  const [session, setSession] = useState<PuzzleSession>(() =>
+    createPuzzleSession(initialSelection.difficulty, initialSelection.seed)
+  );
   const [moves, setMoves] = useState(0);
   const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
   const board = session.board;
   const activePreset = DIFFICULTY_PRESETS[difficultyKey];
+  const puzzleCode = useMemo(
+    () =>
+      encodePuzzleCode({
+        difficulty: difficultyKey,
+        seed: puzzleSeed
+      }),
+    [difficultyKey, puzzleSeed]
+  );
+  const shareUrl = useMemo(() => {
+    if (typeof window === "undefined") {
+      return "";
+    }
+
+    return buildPuzzleShareUrl(window.location.href, {
+      difficulty: difficultyKey,
+      seed: puzzleSeed
+    });
+  }, [difficultyKey, puzzleSeed]);
 
   const statusText = useMemo(() => {
     if (board.status === "lost") {
@@ -99,12 +103,28 @@ export function GridGame() {
   }, [board.status]);
 
   useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const url = buildPuzzleShareUrl(window.location.href, {
+      difficulty: difficultyKey,
+      seed: puzzleSeed
+    });
+    window.history.replaceState({}, "", url);
+  }, [difficultyKey, puzzleSeed]);
+
+  useEffect(() => {
     const payload = {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
       difficulty: difficultyKey,
+      seed: puzzleSeed,
+      puzzleCode,
+      shareUrl,
       targetDeductionDepth: activePreset.deductionDepth,
       generatorAttempts: session.attempts,
+      relaxedConstraints: session.relaxedConstraints,
       difficultyScore: session.score,
       timerSeconds: elapsedSeconds,
       moves,
@@ -128,7 +148,19 @@ export function GridGame() {
 
     gameWindow.render_game_to_text = () => JSON.stringify(payload);
     gameWindow.advanceTime = () => undefined;
-  }, [activePreset.deductionDepth, board, difficultyKey, elapsedSeconds, moves, session]);
+  }, [
+    activePreset.deductionDepth,
+    board,
+    difficultyKey,
+    elapsedSeconds,
+    moves,
+    puzzleCode,
+    puzzleSeed,
+    session.attempts,
+    session.relaxedConstraints,
+    session.score,
+    shareUrl
+  ]);
 
   function handleReveal(x: number, y: number): void {
     const tileBefore = getTile(board, x, y);
@@ -161,24 +193,40 @@ export function GridGame() {
     });
   }
 
-  function refreshBoard(nextDifficulty: DifficultyPresetKey, nextGenerationIndex: number): void {
-    setSession(buildSession(nextDifficulty, nextGenerationIndex));
+  function refreshBoard(nextDifficulty: DifficultyPresetKey, nextSeed: number): void {
+    setSession(createPuzzleSession(nextDifficulty, nextSeed));
     setMoves(0);
     resetTimer();
     setHoveredTileKey(null);
+    setCopyStatus("idle");
   }
 
   function handleRestart(): void {
-    const nextGenerationIndex = generationIndex + 1;
-    setGenerationIndex(nextGenerationIndex);
-    refreshBoard(difficultyKey, nextGenerationIndex);
+    const nextSeed = (puzzleSeed + 1) >>> 0;
+    setPuzzleSeed(nextSeed);
+    refreshBoard(difficultyKey, nextSeed);
   }
 
   function handleDifficultyChange(event: ChangeEvent<HTMLSelectElement>): void {
     const nextDifficulty = event.target.value as DifficultyPresetKey;
+    const nextSeed = getDefaultSeedForDifficulty(nextDifficulty);
     setDifficultyKey(nextDifficulty);
-    setGenerationIndex(0);
-    refreshBoard(nextDifficulty, 0);
+    setPuzzleSeed(nextSeed);
+    refreshBoard(nextDifficulty, nextSeed);
+  }
+
+  async function handleCopyLink(): Promise<void> {
+    if (!shareUrl || !navigator.clipboard?.writeText) {
+      setCopyStatus("error");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("error");
+    }
   }
 
   return (
@@ -204,6 +252,22 @@ export function GridGame() {
             {activePreset.width}x{activePreset.height} | {activePreset.transmitters} transmitters | depth{" "}
             {activePreset.deductionDepth}
           </span>
+        </div>
+        <div className="share-row">
+          <span data-testid="puzzle-code">Code: {puzzleCode}</span>
+          <button type="button" className="share-btn" data-testid="copy-link-btn" onClick={handleCopyLink}>
+            Copy Link
+          </button>
+          {copyStatus === "copied" ? (
+            <span className="share-status" data-testid="copy-link-status">
+              Copied
+            </span>
+          ) : null}
+          {copyStatus === "error" ? (
+            <span className="share-status share-status-error" data-testid="copy-link-status">
+              Clipboard unavailable
+            </span>
+          ) : null}
         </div>
       </header>
       <section className="status-row">

@@ -1,5 +1,6 @@
 import { createEmptyBoard } from "../core/gridModel";
 import { computeSignals, placeTransmitters, Position } from "../core/signalEngine";
+import { createSeededRng } from "../core/rng";
 import { hasUniqueSolution, solveBoard } from "../solver/bruteForceSolver";
 
 export interface GenerateBoardOptions {
@@ -20,16 +21,6 @@ export interface GeneratedBoardCandidate {
   puzzleBoard: ReturnType<typeof createEmptyBoard>;
   difficulty: DifficultyScore;
   attempts: number;
-}
-
-function createSeededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 function pickUniquePositions(
@@ -199,7 +190,7 @@ export function generateBoardV2(
     );
   }
 
-  const random = options.seed === undefined ? Math.random : createSeededRandom(options.seed);
+  const random = options.seed === undefined ? Math.random : createSeededRng(options.seed);
 
   for (let attempt = 1; attempt <= options.maxAttempts; attempt += 1) {
     const positions = pickUniquePositions(width, height, transmitterCount, random);

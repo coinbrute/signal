@@ -17,3 +17,6 @@ export type { Position } from "./signalEngine";
 
 export { checkWin, flagTile, revealTile as revealBoardTile } from "./gameLogic";
 export type { RevealTileResult } from "./gameLogic";
+
+export { createSeededRng, normalizeSeed } from "./rng";
+export type { RandomSource } from "./rng";

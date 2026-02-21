@@ -57,6 +57,40 @@ body {
   font-size: 0.9rem;
 }
 
+.share-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.1rem;
+  color: #2a5057;
+  font-size: 0.9rem;
+}
+
+.share-btn {
+  border: 1px solid #2f656f;
+  background: #f2fbfd;
+  color: #12363d;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share-btn:hover {
+  background: #dff2f7;
+}
+
+.share-status {
+  color: #17603c;
+  font-weight: 600;
+}
+
+.share-status-error {
+  color: #8a2424;
+}
+
 .status-row {
   display: flex;
   align-items: center;

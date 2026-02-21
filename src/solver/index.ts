@@ -1,1 +1,1 @@
-export {};
+export { hasUniqueSolution, solveBoard } from "./bruteForceSolver";

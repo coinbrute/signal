@@ -402,3 +402,31 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test -- tests/ui/render/laserGeometry.test.ts` passed (7/7 tests)
   - `npm test` passed (65/65 tests)
   - `npm run lint` passed
+
+## 2026-02-21 (canvas laser renderer)
+
+- Created branch `codex/feature/canvas-laser-renderer`.
+- Added `src/ui/components/BoardCanvas.tsx`:
+  - Canvas 2D tile rendering with dark background and thin grid lines
+  - tile-state drawing:
+    - hidden: dark fill
+    - flagged: marker icon
+    - revealed transmitter: warning marker
+    - revealed safe: beam segments from `beamSegmentsForTile(...)` + centered `signalCount`
+  - mouse-coordinate mapping to tile indexes for left-click reveal and right-click flag
+- Replaced GridGame tile-button section with `BoardCanvas` while keeping core game state/orchestration unchanged.
+- Expanded renderer telemetry payload to include `tile.contrib` for inspection.
+- Added tests:
+  - `tests/ui/components/BoardCanvas.test.tsx`
+    - point-to-tile mapping
+    - click/context-menu interaction mapping
+    - draw invocation checks for beams + signal text
+  - updated `tests/ui/GridGame.test.tsx` to drive canvas interactions by coordinates
+- Browser validation (web-game skill):
+  - launched Vite dev server and ran `scripts_web_game_playwright_client.js`
+  - artifacts: `output/web-game-canvas-renderer/shot-0.png`, `shot-1.png`, `state-0.json`, `state-1.json`
+  - verified canvas board render and reveal interaction reflected in telemetry
+- Validation:
+  - `npm test -- tests/ui/components/BoardCanvas.test.tsx tests/ui/GridGame.test.tsx` passed (15/15 tests)
+  - `npm run lint` passed
+  - `npm test` passed (68/68 tests)

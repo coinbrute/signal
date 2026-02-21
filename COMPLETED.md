@@ -131,3 +131,9 @@
   - `edgeAnchors(tileSize, padding, dir, offsets)`
   - `beamSegmentsForTile(tileSize, padding, contrib)`
 - Added unit tests in `tests/ui/render/laserGeometry.test.ts` for lane symmetry, anchor bounds, and beam segment generation behavior.
+- Replaced div-grid board rendering with Canvas 2D renderer:
+  - added `src/ui/components/BoardCanvas.tsx`
+  - mouse-coordinate to tile-index mapping for reveal/flag interactions
+  - dark tile theme, thin grid lines, revealed safe-tile beam overlays, and centered signal counts
+- Updated UI/game tests for canvas interactions and added `tests/ui/components/BoardCanvas.test.tsx` for draw-path + mapping coverage.
+- Ran Playwright validation for canvas renderer in `output/web-game-canvas-renderer/`.

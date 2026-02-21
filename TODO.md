@@ -22,8 +22,8 @@
 - [x] Add automated game logic tests for safe reveal, loss reveal, win, and flag correctness.
 - [ ] Integrate core engine modules with state orchestration.
 - [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).
-- [ ] Replace div-grid renderer with Canvas 2D implementation.
-- [ ] Integrate directional beam overlay using `src/ui/render/laserGeometry.ts`.
+- [x] Replace div-grid renderer with Canvas 2D implementation.
+- [x] Integrate directional beam overlay using `src/ui/render/laserGeometry.ts`.
 - [ ] Move UI state into Zustand store.
 - [ ] Tune preset constraints for stricter hard/expert deduction depth targets.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.

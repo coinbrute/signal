@@ -61,7 +61,11 @@
   - App-level state management (planned: Zustand).
 - `src/ui`
   - React components and rendering layer.
-  - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart/share loop.
+  - Current baseline: `GridGame` + `BoardCanvas` Canvas 2D renderer for reveal/flag/restart/share loop.
+  - Canvas renderer:
+    - `src/ui/components/BoardCanvas.tsx`
+    - click/context-menu tile mapping from mouse coordinates
+    - directional beam rendering from `tile.contrib` via `beamSegmentsForTile(...)`
   - Render geometry utilities:
     - `src/ui/render/laserGeometry.ts`
     - `laneOffsets(count, spacing)`
@@ -90,13 +94,20 @@
 4. State publishes updated snapshot.
 5. UI + Canvas render the new state.
 
-## UI Grid Baseline
+## UI Canvas Renderer
 
 - `GridGame` initializes a deterministic board by composing:
   - `createEmptyBoard`
   - `placeTransmitters`
   - `computeSignals`
-- Tile interactions:
+- `BoardCanvas` renders board state on a single Canvas 2D surface:
+  - hidden tiles: dark fill
+  - flagged tiles: marker glyph
+  - revealed transmitter tiles: highlighted danger marker
+  - revealed safe tiles:
+    - directional beams from `beamSegmentsForTile(tileSize, padding, tile.contrib)`
+    - centered numeric `signalCount`
+- Tile interactions (mapped from canvas pixel coordinates):
   - Left click: `revealTile(board, x, y)`
   - Right click: `flagTile(board, x, y)`
 - Status updates:
@@ -352,6 +363,9 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
 - Generator tests cover count correctness, signal validity, reproducibility, and uniqueness validation.
 - Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.
 - UI tests for component behavior and player interactions.
+- BoardCanvas tests validate:
+  - mouse-to-tile mapping
+  - canvas draw-path invocation for revealed beam tiles
 - Difficulty preset tests validate config bounds and scaling order.
 - Puzzle code tests validate round-trip encode/decode and URL parsing.
 - Puzzle session tests validate deterministic board generation for the same seed.

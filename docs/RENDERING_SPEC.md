@@ -39,3 +39,16 @@ After `computeSignals(board)`, every tile exposes:
   - `laneOffsets(count, spacing)` returns centered lane offsets.
   - `edgeAnchors(tileSize, padding, dir, offsets)` maps offsets to padded tile-edge anchors.
   - `beamSegmentsForTile(tileSize, padding, contrib)` expands directional contributions to tile-crossing beam segments.
+
+## Canvas Renderer
+
+- `src/ui/components/BoardCanvas.tsx` is the active board renderer.
+- Rendering behavior:
+  - draws dark board background and thin grid lines
+  - hidden tiles use dark fill
+  - flagged tiles draw a marker icon
+  - revealed transmitter tiles draw a highlighted transmitter marker
+  - revealed safe tiles draw beam segments from `beamSegmentsForTile(...)` and centered `signalCount`
+- Input behavior:
+  - left click maps canvas coordinates to tile index and reveals
+  - right click maps coordinates and flags (context menu prevented)

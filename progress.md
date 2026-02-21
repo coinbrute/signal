@@ -496,3 +496,22 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm run lint` passed
   - `npm test` passed (80/80 tests)
+
+## 2026-02-21 (state audit reconciliation)
+
+- Audited implementation vs tracker docs:
+  - read `TODO.md`, `COMPLETED.md`, `progress.md`, `ARCHITECTURE.md`, `README.md`
+  - verified feature status directly in `src/` and `tests/`
+- Added `docs/STATE_AUDIT.md` with:
+  - implemented features verified in code
+  - completion gaps vs `COMPLETED.md`
+  - remaining planned items
+  - architecture/documentation drift findings
+  - technical debt and risk areas
+- Updated trackers/docs:
+  - moved completed orchestration item from TODO scope into `COMPLETED.md`
+  - removed completed tasks from `TODO.md` so only remaining work stays listed
+  - updated `ARCHITECTURE.md` where implementation had drifted (state ownership, data flow, board initialization path)
+- Validation:
+  - `npm run test` passed (80/80 tests)
+  - `npm run bench` passed (2/2 tests)

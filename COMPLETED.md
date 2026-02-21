@@ -61,6 +61,10 @@
 
 ## 2026-02-21
 
+- Integrated core board-engine orchestration in `GridGame`:
+  - reveal flow uses `revealTile(...)` + `checkWin(...)`
+  - flag flow uses `flagTile(...)` + `checkWin(...)`
+  - board status transitions are handled through deterministic core outcomes
 - Added difficulty preset system:
   - `Easy`, `Medium`, `Hard`, `Expert`
   - preset variables for grid size, transmitter count, deduction depth, no-guess policy, and generation attempts

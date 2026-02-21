@@ -58,10 +58,12 @@
     - `solveBoard(board) -> Position[][]`
     - `hasUniqueSolution(board) -> boolean`
 - `src/state`
-  - App-level state management (planned: Zustand).
+  - Placeholder module.
+  - Current app state lives in `GridGame` component state/hooks.
+  - Planned migration target: Zustand-backed app state.
 - `src/ui`
   - React components and rendering layer.
-  - Current baseline: `GridGame` + `BoardCanvas` Canvas 2D renderer for reveal/flag/restart/share loop.
+  - Current baseline: `GridGame` + `BoardCanvas` Canvas 2D renderer for reveal/flag/restart/share/endless loop.
   - Theme module:
     - `src/ui/theme.ts`
     - central source for canvas colors, line widths, padding, font sizing, and animation durations
@@ -86,25 +88,24 @@
 
 ## Planned Expansion
 
-- `src/rendering` (or Canvas-focused submodule under `src/ui`)
-  - Canvas 2D draw pipeline driven by immutable state snapshots.
-- `src/solver`
-  - Deterministic puzzle validation and hint-generation utilities.
-- `src/generator`
-  - Solvable puzzle synthesis with difficulty constraints and optional seeded reproducibility.
+- `src/state`
+  - Migrate `GridGame` local state into a centralized Zustand store.
+- Gameplay UX rules
+  - Add advanced reveal helpers (chording/auto-clear and mistake-handling flow).
+- Integrations
+  - Add leaderboard-ready adapter boundaries while keeping backend optional.
 
-## Data Flow (Target)
+## Data Flow (Current)
 
-1. UI emits player intent.
-2. State layer routes intent to game/core modules.
-3. Core computes deterministic results.
-4. State publishes updated snapshot.
-5. UI + Canvas render the new state.
+1. UI emits player intent from `GridGame` / `BoardCanvas`.
+2. `GridGame` routes intent to `src/core` (`revealTile`, `flagTile`, `checkWin`) and `src/game` orchestration utilities.
+3. `GridGame` updates local React state (`session`, mode, stats, seed, UI toggles).
+4. React re-renders `BoardCanvas` and status controls from the new snapshot.
 
 ## UI Canvas Renderer
 
-- `GridGame` initializes a deterministic board by composing:
-  - `createEmptyBoard`
+- `GridGame` initializes a deterministic board via `createPuzzleSession(difficulty, seed)`, which delegates generation and signal computation to:
+  - `generateBoardV2`
   - `placeTransmitters`
   - `computeSignals`
 - `BoardCanvas` renders board state on a single Canvas 2D surface:

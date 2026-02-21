@@ -137,3 +137,9 @@
   - dark tile theme, thin grid lines, revealed safe-tile beam overlays, and centered signal counts
 - Updated UI/game tests for canvas interactions and added `tests/ui/components/BoardCanvas.test.tsx` for draw-path + mapping coverage.
 - Ran Playwright validation for canvas renderer in `output/web-game-canvas-renderer/`.
+- Improved laser visual clarity in canvas rendering:
+  - lane-level alpha and glow variation for stacked beams
+  - deterministic beam draw order (vertical before horizontal)
+  - crossing-node dot accents
+  - direction-aware arrowheads scaled by tile size
+- Extended geometry tests with directed ordering + arrowhead point coverage.

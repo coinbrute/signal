@@ -430,3 +430,25 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test -- tests/ui/components/BoardCanvas.test.tsx tests/ui/GridGame.test.tsx` passed (15/15 tests)
   - `npm run lint` passed
   - `npm test` passed (68/68 tests)
+
+## 2026-02-21 (laser visual clarity)
+
+- Created branch `codex/feature/laser-visual-clarity`.
+- Enhanced canvas beam rendering readability in `src/ui/components/BoardCanvas.tsx`:
+  - per-lane alpha variation and soft glow pass for stacked beams
+  - deterministic beam draw order (vertical layers first, horizontal layers second)
+  - optional visual node dots at beam intersections
+  - direction-aware arrowheads with tile-size-scaled geometry
+- Extended geometry module in `src/ui/render/laserGeometry.ts`:
+  - `directedBeamSegmentsForTile(...)`
+  - `arrowheadPointsForBeam(...)`
+  - preserved compatibility of `beamSegmentsForTile(...)`
+- Added/updated tests:
+  - `tests/ui/render/laserGeometry.test.ts`:
+    - directed segment ordering
+    - arrowhead geometry orientation
+  - `tests/ui/components/BoardCanvas.test.tsx`:
+    - vertical-before-horizontal draw sequencing for crossing beams
+- Validation:
+  - `npm test -- tests/ui/render/laserGeometry.test.ts tests/ui/components/BoardCanvas.test.tsx` passed (14/14 tests)
+  - `npm run lint` passed

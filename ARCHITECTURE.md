@@ -65,12 +65,15 @@
   - Canvas renderer:
     - `src/ui/components/BoardCanvas.tsx`
     - click/context-menu tile mapping from mouse coordinates
-    - directional beam rendering from `tile.contrib` via `beamSegmentsForTile(...)`
+    - directional beam rendering from `tile.contrib` via `directedBeamSegmentsForTile(...)`
+    - arrowhead and crossing-node polish for beam readability
   - Render geometry utilities:
     - `src/ui/render/laserGeometry.ts`
     - `laneOffsets(count, spacing)`
     - `edgeAnchors(tileSize, padding, dir, offsets)`
     - `beamSegmentsForTile(tileSize, padding, contrib)`
+    - `directedBeamSegmentsForTile(tileSize, padding, contrib)`
+    - `arrowheadPointsForBeam(segment, size)`
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
   - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
@@ -105,7 +108,11 @@
   - flagged tiles: marker glyph
   - revealed transmitter tiles: highlighted danger marker
   - revealed safe tiles:
-    - directional beams from `beamSegmentsForTile(tileSize, padding, tile.contrib)`
+    - directional beams from `directedBeamSegmentsForTile(tileSize, padding, tile.contrib)`
+    - fixed draw order: vertical beams first, horizontal beams second
+    - lane alpha variation + subtle glow strokes for multi-lane readability
+    - tiny crossing node dots when vertical/horizontal beams intersect
+    - direction-aware arrowheads with `tileSize`-scaled geometry
     - centered numeric `signalCount`
 - Tile interactions (mapped from canvas pixel coordinates):
   - Left click: `revealTile(board, x, y)`
@@ -132,13 +139,19 @@
 - `beamSegmentsForTile(tileSize, padding, contrib)`:
   - expands directional contributions (`n/s/e/w`) into axis-aligned line segments crossing the tile.
   - preserves overlapping beams from opposite sides (pass-through semantics).
+- `directedBeamSegmentsForTile(tileSize, padding, contrib)`:
+  - preserves beam direction and lane metadata for renderer draw ordering and styling.
+- `arrowheadPointsForBeam(segment, size)`:
+  - returns triangular tip geometry from oriented beam segments.
 
 ## UX Layer
 
 - Hover highlight:
   - tile hover adds visual focus ring and lift.
-- Smooth reveal animation:
-  - revealed tiles animate via `reveal-pop`.
+- Beam readability polish:
+  - multi-lane alpha/glow variation
+  - crossing node dots
+  - direction arrowheads
 - Win celebration:
   - status banner + animated accent panel shown on win.
 - Timer:
@@ -384,4 +397,6 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
   - lane offset centering and symmetry
   - anchor bounds and edge pinning
   - beam segment counts/orientation and overlap behavior
+  - directed-segment ordering for render pass stability
+  - arrowhead point geometry orientation
 - End-to-end checks after gameplay loop integration.

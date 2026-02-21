@@ -39,6 +39,8 @@ After `computeSignals(board)`, every tile exposes:
   - `laneOffsets(count, spacing)` returns centered lane offsets.
   - `edgeAnchors(tileSize, padding, dir, offsets)` maps offsets to padded tile-edge anchors.
   - `beamSegmentsForTile(tileSize, padding, contrib)` expands directional contributions to tile-crossing beam segments.
+  - `directedBeamSegmentsForTile(tileSize, padding, contrib)` keeps per-direction segment orientation.
+  - `arrowheadPointsForBeam(segment, size)` returns arrowhead triangle points for oriented beam segments.
 
 ## Canvas Renderer
 
@@ -48,7 +50,12 @@ After `computeSignals(board)`, every tile exposes:
   - hidden tiles use dark fill
   - flagged tiles draw a marker icon
   - revealed transmitter tiles draw a highlighted transmitter marker
-  - revealed safe tiles draw beam segments from `beamSegmentsForTile(...)` and centered `signalCount`
+  - revealed safe tiles draw beam segments with readability rules:
+    - draw order is fixed: vertical beams first, horizontal beams second
+    - each lane uses subtle alpha variation plus a light glow stroke
+    - crossing points between vertical/horizontal beams draw a tiny node dot
+    - optional directionality arrowheads are drawn at the beam's far end; size scales with `tileSize`
+    - centered `signalCount` is drawn last for legibility
 - Input behavior:
   - left click maps canvas coordinates to tile index and reveals
   - right click maps coordinates and flags (context menu prevented)

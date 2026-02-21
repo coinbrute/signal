@@ -2,6 +2,8 @@ import { ChangeEvent, MouseEvent, useEffect, useMemo, useState } from "react";
 import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { useGameTimer } from "../hooks/useGameTimer";
+import { useSoundEffects } from "../hooks/useSoundEffects";
+import { useTheme } from "../hooks/useTheme";
 import {
   buildPuzzleShareUrl,
   calculateAccuracy,
@@ -82,6 +84,8 @@ export function GridGame() {
   const [moves, setMoves] = useState(0);
   const [hoveredTileKey, setHoveredTileKey] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const { theme, toggleTheme } = useTheme();
+  const { soundEnabled, toggleSound, playEffect } = useSoundEffects();
   const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
   const board = session.board;
   const activePreset = DIFFICULTY_PRESETS[difficultyKey];
@@ -149,6 +153,8 @@ export function GridGame() {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
       playMode,
+      theme,
+      soundEnabled,
       difficulty: difficultyKey,
       seed: puzzleSeed,
       puzzleCode,
@@ -201,7 +207,9 @@ export function GridGame() {
     session.attempts,
     session.relaxedConstraints,
     session.score,
-    shareUrl
+    shareUrl,
+    soundEnabled,
+    theme
   ]);
 
   function refreshBoard(
@@ -228,6 +236,7 @@ export function GridGame() {
       elapsedSeconds,
       ...nextStats
     });
+    playEffect("advance");
     setEndlessScore((value) => value + roundScore);
     setLastRoundScore(roundScore);
     setEndlessRound((value) => value + 1);
@@ -261,11 +270,18 @@ export function GridGame() {
       tileAfter.state === "revealed" &&
       !tileAfter.hasTransmitter
     ) {
+      playEffect("reveal");
       nextStats = {
         ...roundStats,
         safeReveals: roundStats.safeReveals + 1
       };
       setRoundStats(nextStats);
+    } else if (tileBefore.state !== tileAfter.state && tileAfter.hasTransmitter) {
+      playEffect("lose");
+    }
+
+    if (board.status !== "won" && nextBoard.status === "won") {
+      playEffect("win");
     }
 
     if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
@@ -290,12 +306,15 @@ export function GridGame() {
 
     let nextStats = roundStats;
     if (tileBefore.state === "hidden" && tileAfter.state === "flagged") {
+      playEffect("flag");
       nextStats = {
         ...roundStats,
         flagPlacements: roundStats.flagPlacements + 1,
         correctFlags: roundStats.correctFlags + (tileBefore.hasTransmitter ? 1 : 0)
       };
       setRoundStats(nextStats);
+    } else if (tileBefore.state === "flagged" && tileAfter.state === "hidden") {
+      playEffect("flag");
     }
 
     if (tileBefore.state !== tileAfter.state || board.status !== nextBoard.status) {
@@ -313,12 +332,14 @@ export function GridGame() {
   }
 
   function handleRestart(): void {
+    playEffect("ui");
     const nextSeed = (puzzleSeed + 1) >>> 0;
     setPuzzleSeed(nextSeed);
     refreshBoard(difficultyKey, nextSeed);
   }
 
   function handleDifficultyChange(event: ChangeEvent<HTMLSelectElement>): void {
+    playEffect("ui");
     const nextDifficulty = event.target.value as DifficultyPresetKey;
     const nextSeed = getDefaultSeedForDifficulty(nextDifficulty);
     setDifficultyKey(nextDifficulty);
@@ -332,6 +353,7 @@ export function GridGame() {
       return;
     }
 
+    playEffect("ui");
     setPlayMode(nextMode);
     const nextSeed = getDefaultSeedForDifficulty(difficultyKey);
     setPuzzleSeed(nextSeed);
@@ -357,6 +379,7 @@ export function GridGame() {
 
     let nextStats = roundStats;
     if (tileBefore.state !== tileAfter.state) {
+      playEffect("hint");
       nextStats = {
         ...roundStats,
         safeReveals: roundStats.safeReveals + (tileAfter.hasTransmitter ? 0 : 1),
@@ -384,6 +407,7 @@ export function GridGame() {
 
     try {
       await navigator.clipboard.writeText(shareUrl);
+      playEffect("ui");
       setCopyStatus("copied");
     } catch {
       setCopyStatus("error");
@@ -395,6 +419,14 @@ export function GridGame() {
       <header className="header">
         <h1>SIGNAL</h1>
         <p>Left click to reveal. Right click to flag suspected transmitters.</p>
+        <div className="release-controls">
+          <button type="button" className="theme-btn" data-testid="theme-toggle-btn" onClick={toggleTheme}>
+            Theme: {theme === "mist" ? "Mist" : "Night"}
+          </button>
+          <button type="button" className="sound-btn" data-testid="sound-toggle-btn" onClick={toggleSound}>
+            Sound: {soundEnabled ? "On" : "Off"}
+          </button>
+        </div>
         <div className="mode-row">
           <label htmlFor="mode-select">Mode:</label>
           <select id="mode-select" data-testid="mode-select" value={playMode} onChange={handleModeChange}>

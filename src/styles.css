@@ -2,8 +2,47 @@
   font-family: "Avenir Next", "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #0c1c1f;
-  background: linear-gradient(145deg, #e8f4f7 0%, #cde6e7 60%, #b0d3cc 100%);
+  --text-primary: #0c1c1f;
+  --text-secondary: #2a5057;
+  --bg-gradient: linear-gradient(145deg, #e8f4f7 0%, #cde6e7 60%, #b0d3cc 100%);
+  --control-border: #2f656f;
+  --control-bg: #f2fbfd;
+  --control-bg-hover: #dff2f7;
+  --control-text: #12363d;
+  --tile-border: #87a9b0;
+  --tile-bg: #f8fdff;
+  --tile-bg-hover: #dff2f7;
+  --tile-revealed-bg: #d6ebf2;
+  --tile-hover-ring: #7bb4c0;
+  --tile-flag-bg: #fbe6e6;
+  --tile-flag-text: #8c1d1d;
+  --status-error: #8a2424;
+  --status-success: #17603c;
+  --panel-bg: rgba(235, 251, 255, 0.75);
+  --panel-border: #9ec8d1;
+  color: var(--text-primary);
+  background: var(--bg-gradient);
+}
+
+:root[data-theme="night"] {
+  --text-primary: #dfeff2;
+  --text-secondary: #a4c7ce;
+  --bg-gradient: linear-gradient(150deg, #0a1a22 0%, #112933 55%, #173a45 100%);
+  --control-border: #4a8a97;
+  --control-bg: #11313a;
+  --control-bg-hover: #18414d;
+  --control-text: #d5edf2;
+  --tile-border: #427583;
+  --tile-bg: #173540;
+  --tile-bg-hover: #204854;
+  --tile-revealed-bg: #255160;
+  --tile-hover-ring: #5ea4b5;
+  --tile-flag-bg: #4a2830;
+  --tile-flag-text: #f5bcbc;
+  --status-error: #ff9f9f;
+  --status-success: #7ce3a4;
+  --panel-bg: rgba(23, 56, 66, 0.86);
+  --panel-border: #336673;
 }
 
 * {
@@ -12,6 +51,12 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  color: var(--text-primary);
+  background: var(--bg-gradient);
+}
+
+#root {
   min-height: 100vh;
 }
 
@@ -30,6 +75,32 @@ body {
 .header p {
   margin-top: 0.5rem;
   margin-bottom: 0.8rem;
+  color: var(--text-primary);
+}
+
+.release-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.7rem;
+}
+
+.theme-btn,
+.sound-btn {
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--control-text);
+  border-radius: 0.35rem;
+  padding: 0.32rem 0.58rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-btn:hover,
+.sound-btn:hover {
+  background: var(--control-bg-hover);
 }
 
 .mode-row {
@@ -45,11 +116,11 @@ body {
 }
 
 .mode-row select {
-  border: 1px solid #5a8e98;
+  border: 1px solid var(--control-border);
   border-radius: 0.35rem;
   padding: 0.3rem 0.45rem;
-  background: #f4fdff;
-  color: #12363d;
+  background: var(--control-bg);
+  color: var(--control-text);
 }
 
 .difficulty-row {
@@ -65,15 +136,15 @@ body {
 }
 
 .difficulty-row select {
-  border: 1px solid #5a8e98;
+  border: 1px solid var(--control-border);
   border-radius: 0.35rem;
   padding: 0.3rem 0.45rem;
-  background: #f4fdff;
-  color: #12363d;
+  background: var(--control-bg);
+  color: var(--control-text);
 }
 
 .difficulty-row span {
-  color: #2a5057;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -83,14 +154,14 @@ body {
   flex-wrap: wrap;
   gap: 0.55rem;
   margin-bottom: 1.1rem;
-  color: #2a5057;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
 .share-btn {
-  border: 1px solid #2f656f;
-  background: #f2fbfd;
-  color: #12363d;
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--control-text);
   border-radius: 0.35rem;
   padding: 0.25rem 0.55rem;
   font-size: 0.82rem;
@@ -99,16 +170,16 @@ body {
 }
 
 .share-btn:hover {
-  background: #dff2f7;
+  background: var(--control-bg-hover);
 }
 
 .share-status {
-  color: #17603c;
+  color: var(--status-success);
   font-weight: 600;
 }
 
 .share-status-error {
-  color: #8a2424;
+  color: var(--status-error);
 }
 
 .endless-row {
@@ -117,13 +188,13 @@ body {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  color: #204b53;
+  color: var(--text-secondary);
   font-size: 0.92rem;
 }
 
 .endless-row span {
-  background: rgba(235, 251, 255, 0.75);
-  border: 1px solid #9ec8d1;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: 0.35rem;
   padding: 0.2rem 0.5rem;
 }
@@ -144,9 +215,9 @@ body {
 }
 
 .restart-btn {
-  border: 1px solid #2f656f;
-  background: #f2fbfd;
-  color: #12363d;
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--control-text);
   border-radius: 0.45rem;
   padding: 0.45rem 0.8rem;
   font-weight: 600;
@@ -154,9 +225,9 @@ body {
 }
 
 .hint-btn {
-  border: 1px solid #2f656f;
-  background: #f7fefd;
-  color: #12363d;
+  border: 1px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--control-text);
   border-radius: 0.45rem;
   padding: 0.45rem 0.8rem;
   font-weight: 600;
@@ -164,11 +235,11 @@ body {
 }
 
 .hint-btn:hover {
-  background: #e8f7f5;
+  background: var(--control-bg-hover);
 }
 
 .restart-btn:hover {
-  background: #dff2f7;
+  background: var(--control-bg-hover);
 }
 
 .grid-board {
@@ -179,10 +250,10 @@ body {
 
 .tile {
   aspect-ratio: 1 / 1;
-  border: 1px solid #87a9b0;
+  border: 1px solid var(--tile-border);
   border-radius: 0.25rem;
-  background: #f8fdff;
-  color: #103840;
+  background: var(--tile-bg);
+  color: var(--control-text);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -194,22 +265,22 @@ body {
 }
 
 .tile:hover {
-  background: #dff2f7;
+  background: var(--tile-bg-hover);
   transform: translateY(-1px);
 }
 
 .tile-hovered {
-  box-shadow: 0 0 0 2px #7bb4c0;
+  box-shadow: 0 0 0 2px var(--tile-hover-ring);
 }
 
 .tile-revealed {
-  background: #d6ebf2;
+  background: var(--tile-revealed-bg);
   animation: reveal-pop 220ms ease-out;
 }
 
 .tile-flagged {
-  color: #8c1d1d;
-  background: #fbe6e6;
+  color: var(--tile-flag-text);
+  background: var(--tile-flag-bg);
 }
 
 .flag-icon {
@@ -260,7 +331,15 @@ body {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding: 1.5rem 1rem 2rem;
+    padding: 1.35rem 0.85rem 1.85rem;
+  }
+
+  .header h1 {
+    font-size: 1.95rem;
+  }
+
+  .release-controls {
+    gap: 0.45rem;
   }
 
   .status-row {
@@ -270,9 +349,34 @@ body {
 
   .meta-row {
     flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .theme-btn,
+  .sound-btn,
+  .hint-btn,
+  .restart-btn {
+    min-width: 5.2rem;
+    justify-content: center;
   }
 
   .grid-board {
     width: 100%;
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .app-shell {
+    padding: 1rem 0.65rem 1.45rem;
+  }
+
+  .header h1 {
+    font-size: 1.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  .tile {
+    font-size: 0.9rem;
   }
 }

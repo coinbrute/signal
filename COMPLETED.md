@@ -125,3 +125,9 @@
   - opposite-side dual contributions
   - directional-sum consistency with `signalCount`
 - Added `docs/RENDERING_SPEC.md` describing directional signal semantics and UI consumption guidelines.
+- Added pure laser render geometry module:
+  - `src/ui/render/laserGeometry.ts`
+  - `laneOffsets(count, spacing)`
+  - `edgeAnchors(tileSize, padding, dir, offsets)`
+  - `beamSegmentsForTile(tileSize, padding, contrib)`
+- Added unit tests in `tests/ui/render/laserGeometry.test.ts` for lane symmetry, anchor bounds, and beam segment generation behavior.

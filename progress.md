@@ -378,3 +378,27 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test -- tests/core/gridModel.test.ts tests/core/signalEngine.test.ts` passed (12/12 tests)
   - `npm test` passed (58/58 tests)
   - `npm run lint` passed
+
+## 2026-02-21 (laser geometry utility)
+
+- Created branch `codex/feature/laser-geometry`.
+- Added pure UI render geometry module:
+  - `src/ui/render/laserGeometry.ts`
+  - exported types: `Dir`, `Point`, `BeamSegment`, `TileDirectionalContrib`
+  - functions:
+    - `laneOffsets(count, spacing)`
+    - `edgeAnchors(tileSize, padding, dir, offsets)`
+    - `beamSegmentsForTile(tileSize, padding, contrib)`
+- Behavior details:
+  - lane offsets are centered around zero for odd/even counts
+  - edge anchors are clamped inside padded tile bounds
+  - beam segments are axis-aligned and preserve opposite-side overlap semantics
+- Added tests:
+  - `tests/ui/render/laserGeometry.test.ts`
+  - covers lane symmetry/examples, anchor bounds/edge pinning, and segment generation rules
+- Updated exports:
+  - `src/ui/index.ts` now re-exports laser geometry utilities
+- Validation:
+  - `npm test -- tests/ui/render/laserGeometry.test.ts` passed (7/7 tests)
+  - `npm test` passed (65/65 tests)
+  - `npm run lint` passed

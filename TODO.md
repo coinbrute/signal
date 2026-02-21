@@ -23,6 +23,7 @@
 - [ ] Integrate core engine modules with state orchestration.
 - [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).
 - [ ] Replace div-grid renderer with Canvas 2D implementation.
+- [ ] Integrate directional beam overlay using `src/ui/render/laserGeometry.ts`.
 - [ ] Move UI state into Zustand store.
 - [ ] Tune preset constraints for stricter hard/expert deduction depth targets.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.

@@ -32,3 +32,10 @@ After `computeSignals(board)`, every tile exposes:
   - origin: top-left
   - `+x`: right
   - `+y`: down
+
+## Laser Geometry Helpers
+
+- `src/ui/render/laserGeometry.ts` provides pure geometry helpers for directional overlays:
+  - `laneOffsets(count, spacing)` returns centered lane offsets.
+  - `edgeAnchors(tileSize, padding, dir, offsets)` maps offsets to padded tile-edge anchors.
+  - `beamSegmentsForTile(tileSize, padding, contrib)` expands directional contributions to tile-crossing beam segments.

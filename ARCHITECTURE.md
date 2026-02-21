@@ -62,6 +62,11 @@
 - `src/ui`
   - React components and rendering layer.
   - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart/share loop.
+  - Render geometry utilities:
+    - `src/ui/render/laserGeometry.ts`
+    - `laneOffsets(count, spacing)`
+    - `edgeAnchors(tileSize, padding, dir, offsets)`
+    - `beamSegmentsForTile(tileSize, padding, contrib)`
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
   - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
@@ -103,6 +108,19 @@
   - Triggered transmitters show `X`.
   - Restart creates a fresh deterministic board.
   - Timer and move counter are tracked in UI state.
+
+## Laser Geometry Utility
+
+- `src/ui/render/laserGeometry.ts` is a pure render-geometry module (no React state, no DOM dependencies).
+- `laneOffsets(count, spacing)`:
+  - returns lane offsets centered around tile center.
+  - supports odd/even beam counts with mirror symmetry.
+- `edgeAnchors(tileSize, padding, dir, offsets)`:
+  - maps lane offsets to directional edge anchor points.
+  - guarantees anchors stay within the padded tile bounds.
+- `beamSegmentsForTile(tileSize, padding, contrib)`:
+  - expands directional contributions (`n/s/e/w`) into axis-aligned line segments crossing the tile.
+  - preserves overlapping beams from opposite sides (pass-through semantics).
 
 ## UX Layer
 
@@ -348,4 +366,8 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
   - theme hook state + root attribute updates
   - sound-effects hook enable/disable behavior
   - UI theme/sound toggle rendering and payload state
+- Laser-geometry tests validate:
+  - lane offset centering and symmetry
+  - anchor bounds and edge pinning
+  - beam segment counts/orientation and overlap behavior
 - End-to-end checks after gameplay loop integration.

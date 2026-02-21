@@ -105,4 +105,25 @@ describe("BoardCanvas", () => {
     expect(lineToCalls).toContainEqual([34, 20]);
     expect(contextMock.stroke).toHaveBeenCalled();
   });
+
+  it("draws vertical beams before horizontal beams for crossing tiles", () => {
+    const base = createEmptyBoard(1, 1);
+    const target = getTile(base, 0, 0);
+    const board = setTile(base, {
+      ...target,
+      state: "revealed",
+      signalCount: 2,
+      contrib: { n: 1, s: 0, e: 0, w: 1 }
+    });
+
+    render(<BoardCanvas board={board} onReveal={() => undefined} onFlag={() => undefined} tileSize={40} />);
+
+    const moveToCalls = contextMock.moveTo.mock.calls;
+    const verticalIndex = moveToCalls.findIndex(([x, y]) => x === 20 && y === 6);
+    const horizontalIndex = moveToCalls.findIndex(([x, y]) => x === 6 && y === 20);
+
+    expect(verticalIndex).toBeGreaterThanOrEqual(0);
+    expect(horizontalIndex).toBeGreaterThanOrEqual(0);
+    expect(verticalIndex).toBeLessThan(horizontalIndex);
+  });
 });

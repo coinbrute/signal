@@ -1,8 +1,12 @@
 export {
+  arrowheadPointsForBeam,
   beamSegmentsForTile,
+  directedBeamSegmentsForTile,
   edgeAnchors,
   laneOffsets,
+  type BeamAxis,
   type BeamSegment,
+  type DirectedBeamSegment,
   type Dir,
   type Point,
   type TileDirectionalContrib

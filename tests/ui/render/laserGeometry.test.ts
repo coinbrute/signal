@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  arrowheadPointsForBeam,
   beamSegmentsForTile,
+  directedBeamSegmentsForTile,
   edgeAnchors,
   laneOffsets,
   type Dir
@@ -94,6 +96,38 @@ describe("laserGeometry", () => {
       const segments = beamSegmentsForTile(40, 4, { n: 0, s: 0, e: 1, w: 1 });
       expect(segments).toHaveLength(2);
       expect(segments[0]).toEqual(segments[1]);
+    });
+  });
+
+  describe("directedBeamSegmentsForTile", () => {
+    it("keeps deterministic vertical-then-horizontal draw ordering", () => {
+      const segments = directedBeamSegmentsForTile(50, 5, { n: 1, s: 1, e: 1, w: 1 });
+
+      expect(segments).toHaveLength(4);
+      expect(segments[0].axis).toBe("vertical");
+      expect(segments[1].axis).toBe("vertical");
+      expect(segments[2].axis).toBe("horizontal");
+      expect(segments[3].axis).toBe("horizontal");
+    });
+  });
+
+  describe("arrowheadPointsForBeam", () => {
+    it("builds a westward-pointing arrowhead from segment orientation", () => {
+      const [tip, wingA, wingB] = arrowheadPointsForBeam({ x1: 30, y1: 12, x2: 10, y2: 12 }, 4);
+
+      expect(tip).toEqual({ x: 10, y: 12 });
+      expect(wingA.x).toBeGreaterThan(tip.x);
+      expect(wingB.x).toBeGreaterThan(tip.x);
+      expect(wingA.y).not.toBe(wingB.y);
+    });
+
+    it("builds a downward-pointing arrowhead from segment orientation", () => {
+      const [tip, wingA, wingB] = arrowheadPointsForBeam({ x1: 18, y1: 6, x2: 18, y2: 28 }, 5);
+
+      expect(tip).toEqual({ x: 18, y: 28 });
+      expect(wingA.y).toBeLessThan(tip.y);
+      expect(wingB.y).toBeLessThan(tip.y);
+      expect(wingA.x).not.toBe(wingB.x);
     });
   });
 });

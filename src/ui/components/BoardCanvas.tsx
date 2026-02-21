@@ -1,7 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import { MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Board, Tile } from "../../core/gridModel";
-import { beamSegmentsForTile } from "../render/laserGeometry";
+import {
+  arrowheadPointsForBeam,
+  directedBeamSegmentsForTile,
+  type DirectedBeamSegment
+} from "../render/laserGeometry";
 
 export const DEFAULT_CANVAS_TILE_SIZE = 56;
 export const DEFAULT_BEAM_PADDING = 6;
@@ -116,19 +120,82 @@ function drawSafeTile(
   tileSize: number,
   beamPadding: number
 ): void {
-  const segments = beamSegmentsForTile(tileSize, beamPadding, tile.contrib);
+  const segments = directedBeamSegmentsForTile(tileSize, beamPadding, tile.contrib);
+  const vertical = segments.filter((segment) => segment.axis === "vertical");
+  const horizontal = segments.filter((segment) => segment.axis === "horizontal");
 
-  ctx.lineWidth = 2;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "#60f0ff";
-  for (const segment of segments) {
-    ctx.beginPath();
-    ctx.moveTo(left + segment.x1, top + segment.y1);
-    ctx.lineTo(left + segment.x2, top + segment.y2);
-    ctx.stroke();
+  function laneAlpha(segment: DirectedBeamSegment): number {
+    if (segment.laneCount <= 1) {
+      return 0.9;
+    }
+
+    const ratio = segment.laneIndex / (segment.laneCount - 1);
+    return 0.6 + ratio * 0.3;
   }
 
-  ctx.fillStyle = "#d9f5ff";
+  function drawArrowhead(segment: DirectedBeamSegment, alpha: number): void {
+    const arrowSize = Math.max(2.4, Math.min(8, tileSize * 0.11));
+    const [tip, wingA, wingB] = arrowheadPointsForBeam(segment, arrowSize);
+    ctx.fillStyle = `rgba(168, 251, 255, ${Math.min(1, alpha + 0.06)})`;
+    ctx.beginPath();
+    ctx.moveTo(left + tip.x, top + tip.y);
+    ctx.lineTo(left + wingA.x, top + wingA.y);
+    ctx.lineTo(left + wingB.x, top + wingB.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawBeamLayer(layer: DirectedBeamSegment[]): void {
+    for (const segment of layer) {
+      const alpha = laneAlpha(segment);
+      ctx.lineCap = "round";
+
+      // Soft glow pass for readability when lanes stack.
+      ctx.strokeStyle = `rgba(103, 248, 255, ${0.2 + alpha * 0.22})`;
+      ctx.lineWidth = Math.max(2.2, tileSize * 0.06);
+      ctx.beginPath();
+      ctx.moveTo(left + segment.x1, top + segment.y1);
+      ctx.lineTo(left + segment.x2, top + segment.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(162, 255, 255, ${0.38 + alpha * 0.52})`;
+      ctx.lineWidth = Math.max(1.35, tileSize * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(left + segment.x1, top + segment.y1);
+      ctx.lineTo(left + segment.x2, top + segment.y2);
+      ctx.stroke();
+
+      drawArrowhead(segment, alpha);
+    }
+  }
+
+  // Consistent order keeps crossings visually stable frame-to-frame.
+  drawBeamLayer(vertical);
+  drawBeamLayer(horizontal);
+
+  if (vertical.length > 0 && horizontal.length > 0) {
+    const nodeRadius = Math.max(1.15, tileSize * 0.032);
+    const nodes = new Set<string>();
+
+    for (const verticalSegment of vertical) {
+      for (const horizontalSegment of horizontal) {
+        const x = verticalSegment.x1;
+        const y = horizontalSegment.y1;
+        const key = `${x.toFixed(2)}:${y.toFixed(2)}`;
+        if (nodes.has(key)) {
+          continue;
+        }
+        nodes.add(key);
+
+        ctx.fillStyle = "rgba(199, 255, 255, 0.8)";
+        ctx.beginPath();
+        ctx.arc(left + x, top + y, nodeRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  ctx.fillStyle = "#e2f7ff";
   ctx.font = `${Math.max(13, Math.floor(tileSize * 0.34))}px Avenir Next, Segoe UI, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

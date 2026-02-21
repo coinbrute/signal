@@ -131,3 +131,21 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (18/18 tests).
   - `npm run lint` passed.
+
+## 2026-02-19 (generator v1)
+
+- Created branch `codex/feature/generator-v1`.
+- Implemented `src/generator/boardGenerator.ts` with:
+  - `generateBoard(width, height, transmitterCount, seed?)`
+  - random unique transmitter placement
+  - seeded deterministic generation path
+  - signal computation via core engine
+- Updated `src/generator/index.ts` exports.
+- Added tests in `tests/generator/boardGenerator.test.ts` for:
+  - transmitter count correctness
+  - valid signal values
+  - seed reproducibility
+- Updated `ARCHITECTURE.md`, `TODO.md`, and `COMPLETED.md`.
+- Validation:
+  - `npm test` passed (21/21 tests).
+  - `npm run lint` passed.

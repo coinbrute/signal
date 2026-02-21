@@ -6,7 +6,7 @@
 - [x] 2. Grid model primitives (`Board`, `Tile`, `TileState`)
 - [x] 3. Signal propagation module refinement + edge-case suite
 - [ ] 4. Reveal mechanics UX rules (chording, safe-open helpers, mistakes handling)
-- [ ] 5. Puzzle generator
+- [x] 5. Puzzle generator (v1 random + seeded reproducible)
 - [ ] 6. Solver for puzzle validation
 - [ ] 7. UI (React + Canvas 2D + state store)
 - [ ] 8. Difficulty scaling system
@@ -23,3 +23,4 @@
 - [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).
 - [ ] Replace div-grid renderer with Canvas 2D implementation.
 - [ ] Move UI state into Zustand store.
+- [ ] Evolve generator from random placement to difficulty-aware constrained generation.

@@ -28,6 +28,8 @@
   - Session orchestration and game flow coordination.
 - `src/generator`
   - Puzzle generation by difficulty and seed.
+  - Current v1 API:
+    - `generateBoard(width, height, transmitterCount, seed?)`
 - `src/solver`
   - Validation and solveability checks for generated puzzles.
 - `src/state`
@@ -92,6 +94,21 @@ The core signal engine is intentionally deterministic and immutable:
 
 Given the same board state and transmitter positions, output signal counts are always identical.
 
+## Generator v1 Algorithm
+
+`generateBoard(width, height, transmitterCount, seed?)`:
+
+1. Validates transmitter count against board capacity.
+2. Builds an empty board with `createEmptyBoard`.
+3. Selects unique transmitter coordinates:
+   - Uses Fisher-Yates shuffle over all cell indices.
+   - Uses `Math.random` by default.
+   - Uses a deterministic seeded PRNG when `seed` is provided.
+4. Applies transmitter coordinates using `placeTransmitters`.
+5. Computes signal counts using `computeSignals`.
+
+Seeded generation produces identical transmitter layouts and signal counts for the same inputs.
+
 ## Reveal / Flag Rules
 
 - `revealTile(board, x, y)`:
@@ -113,5 +130,6 @@ Given the same board state and transmitter positions, output signal counts are a
 - Grid model tests explicitly validate board creation, tile access, and bounds validation.
 - Signal engine tests cover center/edge transmission, overlap, blocker stopping, and determinism.
 - Game logic tests cover safe reveal, transmitter reveal, win detection, and flag correctness.
+- Generator tests cover transmitter count correctness, signal validity, and seeded reproducibility.
 - UI tests for component behavior and player interactions.
 - End-to-end checks after gameplay loop integration.

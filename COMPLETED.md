@@ -33,3 +33,9 @@
   - game over / win status messaging
   - restart button
 - Added UI component tests for rendering, reveal behavior, flagging correctness, win detection, and restart.
+- Implemented generator v1:
+  - `generateBoard(width, height, transmitterCount, seed?)`
+  - random unique transmitter placement
+  - seeded reproducibility support
+  - signal computation integration
+- Added generator tests for transmitter count correctness, valid signal values, and seeded reproducibility.

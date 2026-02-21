@@ -38,6 +38,9 @@
     - `decodePuzzleCode(code)`
     - `buildPuzzleShareUrl(baseUrl, payload)`
     - `readPuzzleCodeFromUrl(url)`
+  - Endless scoring:
+    - `calculateAccuracy(roundInput)`
+    - `calculateRoundScore(roundInput)`
 - `src/generator`
   - Puzzle generation by difficulty and seed.
   - Current v2 APIs:
@@ -153,6 +156,31 @@
   - `Copy Link` button copies the fully qualified URL with current puzzle code
   - UI reports copy success or clipboard-unavailable status
 
+## Endless Mode
+
+- `GridGame` supports two play modes:
+  - `classic`
+  - `endless`
+- Endless loop behavior:
+  1. player completes puzzle (`status = won`)
+  2. round score computed from:
+     - elapsed time (`elapsedSeconds`)
+     - action accuracy (`safeReveals`, `flagPlacements`, `correctFlags`)
+     - hints used (`hintsUsed`)
+  3. cumulative endless score and round index update
+  4. next puzzle is generated immediately using `seed + 1`
+- Hint system:
+  - hint action reveals one safe hidden tile
+  - increments `hintsUsed`
+  - contributes to endless scoring penalties
+- Endless telemetry in `render_game_to_text`:
+  - `playMode`
+  - `roundStats`
+  - `roundAccuracy`
+  - `endlessRound`
+  - `endlessScore`
+  - `lastRoundScore`
+
 ## Signal Propagation Algorithm
 
 The core signal engine is intentionally deterministic and immutable:
@@ -264,4 +292,8 @@ This keeps deterministic output while avoiding repeated `placeTransmitters + com
 - Performance benchmark tests validate:
   - medium-board generator latency budget (<200ms)
   - solver throughput on medium puzzle constraints
+- Endless-mode tests validate:
+  - score formula behavior (time/hints/accuracy effects)
+  - automatic next-puzzle generation after win
+  - hint usage tracking in endless sessions
 - End-to-end checks after gameplay loop integration.

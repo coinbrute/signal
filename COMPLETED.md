@@ -89,3 +89,18 @@
   - `npm run bench`
   - medium-board generation budget validation (`<200ms`)
   - medium solver throughput validation
+- Added endless mode:
+  - selectable `classic` / `endless` mode in UI
+  - automatic next puzzle generation after win in endless mode
+  - round progression with cumulative scoring
+- Added endless scoring model based on:
+  - elapsed time
+  - action accuracy
+  - hints used
+- Added hint action:
+  - reveals a safe tile
+  - tracked in round statistics and endless scoring
+- Added automated tests for endless mode:
+  - score formula behavior
+  - endless auto-advance flow
+  - hints-used tracking

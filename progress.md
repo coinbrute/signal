@@ -287,3 +287,30 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test` passed (45/45 tests)
   - `npm run bench` passed (2/2 benchmark tests)
   - `npm run lint` passed
+
+## 2026-02-21 (endless mode)
+
+- Created branch `codex/feature/endless`.
+- Added endless scoring module in `src/game/endlessScoring.ts`:
+  - `calculateAccuracy(...)`
+  - `calculateRoundScore(...)`
+- Updated `GridGame` for play modes:
+  - `classic` and `endless` selector
+  - endless auto-advance to next puzzle after win
+  - endless scoreboard (`round`, `score`, `lastRoundScore`, accuracy, hints)
+  - round stats tracking (`safeReveals`, `flagPlacements`, `correctFlags`, `hintsUsed`)
+- Added hint action (`Hint` button):
+  - reveals one safe hidden tile
+  - increments hints-used tracking and contributes to score penalties
+- Expanded `render_game_to_text` telemetry with endless-specific fields.
+- Added tests:
+  - `tests/game/endlessScoring.test.ts`
+  - `tests/ui/GridGame.test.tsx` endless auto-advance + hints coverage
+- Browser validation:
+  - ran `scripts_web_game_playwright_client.js`
+  - artifacts in `output/web-game-endless/` and `output/web-game-endless-mode/`
+  - verified updated controls and endless telemetry fields in JSON output
+- Validation:
+  - `npm test` passed (49/49 tests)
+  - `npm run bench` passed (2/2 benchmark tests)
+  - `npm run lint` passed

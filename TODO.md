@@ -28,4 +28,5 @@
 - [ ] Add manual puzzle-code input for direct load without URL editing.
 - [ ] Extend performance benchmarks with larger-board stress scenarios and memory tracking.
 - [ ] Evaluate SAT-style solver backend for expert-plus board sizes.
+- [ ] Add hint economy balancing (cost scaling and cooldown) for endless mode.
 - [ ] Add keyboard controls and accessibility shortcuts for reveal/flag interactions.

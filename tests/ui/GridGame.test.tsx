@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { GridGame } from "../../src/ui/GridGame";
 
 describe("GridGame", () => {
@@ -17,6 +17,23 @@ describe("GridGame", () => {
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
   });
 
+  it("tracks timer and move counter", () => {
+    vi.useFakeTimers();
+    render(<GridGame />);
+
+    expect(screen.getByTestId("timer-text")).toHaveTextContent("Time: 0s");
+    expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 0");
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId("timer-text")).toHaveTextContent("Time: 2s");
+
+    fireEvent.click(screen.getByTestId("tile-1-0"));
+    expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 1");
+    vi.useRealTimers();
+  });
+
   it("shows game over when revealing a transmitter", () => {
     render(<GridGame />);
 
@@ -31,7 +48,7 @@ describe("GridGame", () => {
 
     const wrongTile = screen.getByTestId("tile-0-0");
     fireEvent.contextMenu(wrongTile);
-    expect(wrongTile).toHaveTextContent("F");
+    expect(wrongTile).toHaveTextContent("⚑");
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
 
     fireEvent.contextMenu(wrongTile);
@@ -47,9 +64,11 @@ describe("GridGame", () => {
     fireEvent.contextMenu(screen.getByTestId("tile-2-4"));
 
     expect(screen.getByTestId("status-text")).toHaveTextContent("You Win");
+    expect(screen.getByTestId("win-celebration")).toHaveTextContent("Signal lock acquired.");
 
     fireEvent.click(screen.getByRole("button", { name: "Restart" }));
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
     expect(screen.getByTestId("tile-1-1")).toHaveTextContent("");
+    expect(screen.getByTestId("moves-text")).toHaveTextContent("Moves: 0");
   });
 });

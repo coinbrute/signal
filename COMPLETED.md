@@ -150,3 +150,7 @@
   - system-sans typography consistency for canvas numbers
   - subtle reveal flash animation and hover tile outline polish
 - Added lightweight tests in `tests/ui/theme.test.ts` for theme constants and sizing calculations.
+- Added visual-correctness invariant suite:
+  - `tests/core/visualCorrectness.test.ts`
+  - validates `signalCount === contrib.n + contrib.s + contrib.e + contrib.w` for non-transmitter tiles
+  - runs across seeded random board layouts and seeded generator outputs

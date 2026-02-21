@@ -23,6 +23,7 @@ After `computeSignals(board)`, every tile exposes:
 - A transmitter does not contribute to its own tile.
 - For non-transmitter tiles:
   - `contrib.n + contrib.s + contrib.e + contrib.w === signalCount`
+- The equality invariant is enforced by `tests/core/visualCorrectness.test.ts` over seeded random layouts and seeded generator outputs.
 
 ## UI Guidance
 

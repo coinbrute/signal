@@ -479,3 +479,20 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm test -- tests/ui/theme.test.ts tests/ui/components/BoardCanvas.test.tsx tests/ui/GridGame.test.tsx` passed (22/22 tests)
   - `npm run lint` passed
   - browser validation artifacts in `output/web-game-ui-polish-pack/` (`shot-0.png`, `shot-1.png`, `state-0.json`, `state-1.json`)
+
+## 2026-02-21 (visual correctness)
+
+- Created branch `codex/feature/visual-correctness`.
+- Added `tests/core/visualCorrectness.test.ts`:
+  - validates invariant for every non-transmitter tile:
+    - `signalCount === contrib.n + contrib.s + contrib.e + contrib.w`
+  - coverage includes:
+    - seeded random transmitter layouts across multiple board sizes
+    - seeded generator outputs for stable reproducibility checks
+- Updated docs:
+  - `ARCHITECTURE.md` now explicitly references the invariant and test coverage.
+  - `docs/RENDERING_SPEC.md` now explicitly references invariant enforcement coverage.
+  - tracker updates in `TODO.md` and `COMPLETED.md`.
+- Validation:
+  - `npm run lint` passed
+  - `npm test` passed (80/80 tests)

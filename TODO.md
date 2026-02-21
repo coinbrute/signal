@@ -17,6 +17,7 @@
 - [x] Add `placeTransmitters(board, positions)` to core signal engine.
 - [x] Add deterministic `computeSignals(board)` implementation.
 - [x] Add directional signal decomposition (`tile.contrib.n/s/e/w`) with consistency checks.
+- [x] Add seeded visual-correctness invariant tests for `signalCount` vs directional contributions.
 - [x] Add propagation-stopping hooks for future blocker tiles.
 - [x] Add core `revealTile`, `flagTile`, and `checkWin` board logic.
 - [x] Add automated game logic tests for safe reveal, loss reveal, win, and flag correctness.

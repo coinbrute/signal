@@ -294,6 +294,7 @@ Contribution semantics:
 - A transmitter does not contribute to itself (ray starts from adjacent tile).
 - For non-transmitter tiles:
   - `contrib.n + contrib.s + contrib.e + contrib.w === signalCount`.
+- This invariant is continuously validated by `tests/core/visualCorrectness.test.ts` across multiple seeded board sizes and seeded generator outputs.
 
 Given the same board state and transmitter positions, output signal counts are always identical.
 

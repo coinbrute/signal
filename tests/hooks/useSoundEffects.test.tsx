@@ -42,9 +42,57 @@ function installAudioContextMock(): MockAudioEnvironment {
   };
 }
 
+function installMatchMediaMock(matches: boolean): void {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: vi.fn(() => ({
+      matches,
+      media: "(prefers-reduced-motion: reduce)",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }))
+  });
+}
+
+function installLocalStorageMock(initial: Record<string, string> = {}): void {
+  const values = new Map<string, string>(Object.entries(initial));
+
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        values.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        values.delete(key);
+      },
+      clear: () => {
+        values.clear();
+      }
+    }
+  });
+}
+
 describe("useSoundEffects", () => {
+  it("defaults to disabled when reduced-motion preference is enabled and no override exists", () => {
+    installMatchMediaMock(true);
+    installLocalStorageMock();
+    window.localStorage.removeItem("signal-sfx-enabled");
+
+    const { result } = renderHook(() => useSoundEffects());
+    expect(result.current.soundEnabled).toBe(false);
+  });
+
   it("plays oscillator-based effects when enabled", () => {
+    installMatchMediaMock(false);
     const audio = installAudioContextMock();
+    installLocalStorageMock();
+    window.localStorage.setItem("signal-sfx-enabled", "1");
     const { result } = renderHook(() => useSoundEffects());
 
     act(() => {
@@ -56,7 +104,10 @@ describe("useSoundEffects", () => {
   });
 
   it("does not play effects when disabled", () => {
+    installMatchMediaMock(false);
     const audio = installAudioContextMock();
+    installLocalStorageMock();
+    window.localStorage.setItem("signal-sfx-enabled", "1");
     const { result } = renderHook(() => useSoundEffects());
 
     act(() => {

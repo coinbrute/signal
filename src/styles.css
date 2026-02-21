@@ -307,6 +307,10 @@ body {
   animation: celebration-pulse 900ms ease-in-out infinite alternate;
 }
 
+.celebration-static {
+  animation: none;
+}
+
 .celebration-text {
   font-weight: 700;
 }
@@ -323,6 +327,12 @@ body {
   }
   100% {
     box-shadow: 0 0 0 6px rgba(77, 171, 146, 0.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration {
+    animation: none;
   }
 }
 

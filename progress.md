@@ -546,3 +546,18 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm run test -- tests/ui/GridGame.test.tsx tests/ui/components/BoardCanvas.test.tsx` passed (20/20 tests)
   - Playwright client validation artifacts: `output/web-game-v1-2-keyboard/`
+
+## 2026-02-21 (v1.2.0 task: reduced preferences)
+
+- Added `src/hooks/useReducedMotionPreference.ts` and wired it into `GridGame`.
+- Updated `BoardCanvas` to respect reduced-motion mode by disabling reveal flash animation state.
+- Updated celebration UI rendering to use static mode under reduced-motion preference.
+- Updated `useSoundEffects` default behavior:
+  - if no explicit storage override exists, sound defaults to off when reduced-motion preference is enabled.
+- Added tests:
+  - new `tests/hooks/useReducedMotionPreference.test.tsx`
+  - expanded `tests/hooks/useSoundEffects.test.tsx`
+  - expanded `tests/ui/GridGame.test.tsx` for reduced preference verification
+- Validation:
+  - `npm run test -- tests/hooks/useReducedMotionPreference.test.tsx tests/hooks/useSoundEffects.test.tsx tests/ui/GridGame.test.tsx tests/ui/components/BoardCanvas.test.tsx` passed (27/27 tests)
+  - Playwright client validation artifacts: `output/web-game-v1-2-reduced-pref/`

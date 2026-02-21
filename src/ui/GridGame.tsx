@@ -2,6 +2,7 @@ import { ChangeEvent, KeyboardEvent, useEffect, useMemo, useState } from "react"
 import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { useGameTimer } from "../hooks/useGameTimer";
+import { useReducedMotionPreference } from "../hooks/useReducedMotionPreference";
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useTheme } from "../hooks/useTheme";
 import { BoardCanvas, type TileIndex } from "./components/BoardCanvas";
@@ -92,6 +93,7 @@ export function GridGame() {
   const [puzzleLoadStatus, setPuzzleLoadStatus] = useState<PuzzleLoadStatus>("idle");
   const [puzzleLoadMessage, setPuzzleLoadMessage] = useState("");
   const [selectedTile, setSelectedTile] = useState<TileIndex>(DEFAULT_SELECTED_TILE);
+  const prefersReducedMotion = useReducedMotionPreference();
   const { theme, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound, playEffect } = useSoundEffects();
   const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
@@ -174,6 +176,7 @@ export function GridGame() {
       playMode,
       theme,
       soundEnabled,
+      prefersReducedMotion,
       difficulty: difficultyKey,
       seed: puzzleSeed,
       puzzleCode,
@@ -220,6 +223,7 @@ export function GridGame() {
     elapsedSeconds,
     lastRoundScore,
     playMode,
+    prefersReducedMotion,
     moves,
     puzzleCode,
     puzzleSeed,
@@ -612,7 +616,10 @@ export function GridGame() {
         </div>
       </section>
       {board.status === "won" ? (
-        <section className="celebration" data-testid="win-celebration">
+        <section
+          className={`celebration${prefersReducedMotion ? " celebration-static" : ""}`}
+          data-testid="win-celebration"
+        >
           <div className="celebration-text">{celebrationText}</div>
           <div className="celebration-sparkles" aria-hidden>
             * * * * *
@@ -634,6 +641,7 @@ export function GridGame() {
           onFlag={handleFlag}
           selectedTile={selectedTile}
           onSelectedTileChange={setSelectedTile}
+          reducedMotion={prefersReducedMotion}
         />
       </div>
     </main>

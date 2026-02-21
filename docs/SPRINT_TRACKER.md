@@ -49,8 +49,10 @@ Visual and UX stabilization for the current gameplay loop.
 ### Tasks
 - [x] Add manual puzzle-code input and load flow in UI.
 - [x] Add keyboard controls and accessibility shortcuts for reveal/flag.
-- [ ] Add reduced-motion and reduced-audio preference behavior.
-- [ ] Add/extend automated tests for the above UX/accessibility flows.
+- [x] Add reduced-motion and reduced-audio preference behavior.
+- [x] Add/extend automated tests for the above UX/accessibility flows.
+- [ ] Complete non-gameplay UI refactor pass in `GridGame`.
+- [ ] Refresh `README.md` for v1.2.0 UX scope.
 
 ### Status
 `In Progress`
@@ -61,5 +63,6 @@ Visual and UX stabilization for the current gameplay loop.
 - Source planning docs: `docs/RELEASE_PLAN.md`, `docs/ROADMAP.md`.
 - Manual code loading completed with validation feedback and UI tests (`tests/ui/GridGame.test.tsx`).
 - Keyboard selection controls completed with Enter/Space reveal and `F` flag shortcuts.
+- Reduced-motion and reduced-audio defaults now honor system preference on load; tests added for hook/UI behavior.
 
 ### Completed Date

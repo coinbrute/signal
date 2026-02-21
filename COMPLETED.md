@@ -174,3 +174,12 @@
   - keyboard flag shortcut (`F`) and utility shortcuts (`H`, `R`)
   - dedicated accessibility instruction copy and aria wiring for keyboard play
 - Added UI tests for keyboard interactions and keyboard-help accessibility hints.
+- Added system preference-aware accessibility behavior:
+  - reduced-motion preference hook for UI motion control
+  - reduced-audio default behavior in `useSoundEffects` when no user override exists
+  - reduced-motion celebration rendering path (`celebration-static`)
+  - reduced-motion-aware canvas reveal flash behavior
+- Added tests for reduced-preference behavior in hooks and UI:
+  - `tests/hooks/useReducedMotionPreference.test.tsx`
+  - `tests/hooks/useSoundEffects.test.tsx`
+  - updated `tests/ui/GridGame.test.tsx` preference coverage

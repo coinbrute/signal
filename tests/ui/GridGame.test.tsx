@@ -8,6 +8,7 @@ type GameState = {
   playMode: string;
   theme: string;
   soundEnabled: boolean;
+  prefersReducedMotion: boolean;
   difficulty: string;
   seed: number;
   endlessRound: number;
@@ -57,6 +58,42 @@ function getBoardKeyboardFrame(): HTMLElement {
   return screen.getByTestId("board-keyboard-frame");
 }
 
+function installMatchMediaMock(matches: boolean): void {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: vi.fn(() => ({
+      matches,
+      media: "(prefers-reduced-motion: reduce)",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn()
+    }))
+  });
+}
+
+function installLocalStorageMock(initial: Record<string, string> = {}): void {
+  const values = new Map<string, string>(Object.entries(initial));
+
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        values.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        values.delete(key);
+      },
+      clear: () => {
+        values.clear();
+      }
+    }
+  });
+}
+
 function clickCanvasTile(x: number, y: number): void {
   const canvas = getBoardCanvas();
   const state = getGameState();
@@ -100,6 +137,9 @@ describe("GridGame", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/");
     document.documentElement.removeAttribute("data-theme");
+    installMatchMediaMock(false);
+    installLocalStorageMock();
+    window.localStorage.clear();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   });
 
@@ -358,6 +398,23 @@ describe("GridGame", () => {
     expect(state.soundEnabled).toBe(false);
     expect(document.documentElement.getAttribute("data-theme")).toBe("night");
     expect(screen.getByTestId("theme-toggle-btn")).toHaveTextContent("Theme: Night");
+    expect(screen.getByTestId("sound-toggle-btn")).toHaveTextContent("Sound: Off");
+  });
+
+  it("respects reduced-motion preference for motion and audio defaults", async () => {
+    installMatchMediaMock(true);
+    render(<GridGame />);
+    const state = await waitForGameState();
+
+    expect(state.prefersReducedMotion).toBe(true);
+    expect(state.soundEnabled).toBe(false);
+
+    for (const transmitter of state.transmitters) {
+      flagCanvasTile(transmitter.x, transmitter.y);
+    }
+
+    await waitFor(() => expect(screen.getByTestId("status-text")).toHaveTextContent("You Win"));
+    expect(screen.getByTestId("win-celebration")).toHaveClass("celebration-static");
     expect(screen.getByTestId("sound-toggle-btn")).toHaveTextContent("Sound: Off");
   });
 

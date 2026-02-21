@@ -5,6 +5,7 @@ type BrowserAudioContext = AudioContext;
 export type SoundEffect = "reveal" | "flag" | "win" | "lose" | "hint" | "advance" | "ui";
 
 const SFX_STORAGE_KEY = "signal-sfx-enabled";
+const REDUCED_AUDIO_QUERY = "(prefers-reduced-motion: reduce)";
 
 type SoundStep = {
   frequency: number;
@@ -40,6 +41,15 @@ const SOUND_PATTERNS: Record<SoundEffect, SoundStep[]> = {
   ui: [{ frequency: 410, duration: 0.05, gain: 0.035, type: "triangle" }]
 };
 
+function readSystemReducedAudioPreference(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+
+  // Browsers do not expose a dedicated reduced-audio media query yet.
+  return window.matchMedia(REDUCED_AUDIO_QUERY).matches;
+}
+
 function readStoredEnabledState(): boolean {
   if (typeof window === "undefined") {
     return true;
@@ -56,7 +66,7 @@ function readStoredEnabledState(): boolean {
 
   const stored = storage.getItem(SFX_STORAGE_KEY);
   if (stored === null) {
-    return true;
+    return !readSystemReducedAudioPreference();
   }
 
   return stored !== "0";

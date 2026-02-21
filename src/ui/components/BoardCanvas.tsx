@@ -31,6 +31,7 @@ export interface BoardCanvasProps {
   onFlag: (x: number, y: number) => void;
   selectedTile?: TileIndex | null;
   onSelectedTileChange?: (tile: TileIndex) => void;
+  reducedMotion?: boolean;
   tileSize?: number;
   beamPadding?: number;
 }
@@ -229,6 +230,7 @@ export function BoardCanvas({
   onFlag,
   selectedTile = null,
   onSelectedTileChange,
+  reducedMotion = false,
   tileSize,
   beamPadding = DEFAULT_BEAM_PADDING
 }: BoardCanvasProps) {
@@ -264,6 +266,11 @@ export function BoardCanvas({
   const canvasHeight = sizing.height;
 
   useEffect(() => {
+    if (reducedMotion) {
+      revealFlashUntilRef.current.clear();
+      return;
+    }
+
     const now = nowMs();
     for (const tile of board.tiles) {
       const key = `${tile.x}-${tile.y}`;
@@ -275,9 +282,13 @@ export function BoardCanvas({
       }
       previousStatesRef.current.set(key, tile.state);
     }
-  }, [board, theme.animation.revealFlashMs]);
+  }, [board, reducedMotion, theme.animation.revealFlashMs]);
 
   useEffect(() => {
+    if (reducedMotion) {
+      return;
+    }
+
     let frameId = 0;
 
     const tick = () => {
@@ -303,7 +314,7 @@ export function BoardCanvas({
 
     tick();
     return () => cancelAnimationFrame(frameId);
-  }, [board]);
+  }, [board, reducedMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -341,8 +352,8 @@ export function BoardCanvas({
       const tileInset = theme.padding.tileInset;
       ctx.fillRect(left + tileInset, top + tileInset, resolvedTileSize - tileInset * 2, resolvedTileSize - tileInset * 2);
 
-      const revealUntil = revealFlashUntilRef.current.get(key);
-      if (tile.state === "revealed" && revealUntil && revealUntil > now) {
+      const revealUntil = reducedMotion ? null : revealFlashUntilRef.current.get(key);
+      if (!reducedMotion && tile.state === "revealed" && revealUntil && revealUntil > now) {
         const t = (revealUntil - now) / theme.animation.revealFlashMs;
         ctx.fillStyle = `rgba(${theme.colors.revealFlashRgb}, ${t * theme.animation.revealFlashAlpha})`;
         ctx.fillRect(
@@ -399,6 +410,7 @@ export function BoardCanvas({
     canvasHeight,
     canvasWidth,
     hovered,
+    reducedMotion,
     resolvedTileSize,
     selectedTile,
     theme

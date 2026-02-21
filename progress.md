@@ -1,5 +1,5 @@
-Current Version: v1.1.0
-Next Target: v1.2.0
+Current Version: v1.2.0
+Next Target: v1.3.0
 
 Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game with strict git workflow, tests for every feature, and continuously maintained docs (TODO.md, COMPLETED.md, ARCHITECTURE.md), progressing phase-by-phase with confirmation after each major phase.
 

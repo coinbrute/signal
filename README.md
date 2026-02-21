@@ -7,12 +7,12 @@ SIGNAL is a deterministic grid deduction puzzle game. Hidden transmitters are pl
 - Win by correctly flagging all transmitter locations.
 - Lose by revealing a tile that contains a transmitter.
 
-## Current Gameplay Features
+## Features (v1.2.0)
 
 - Difficulty presets: `Easy`, `Medium`, `Hard`, `Expert`.
 - Play modes: `Classic` and `Endless` (with cumulative round scoring).
 - Shareable puzzle codes: `S1-<difficulty>-<seedBase36>`.
-- URL-based and in-app puzzle code loading.
+- URL-based and in-app puzzle code loading with explicit invalid-code feedback.
 - Canvas board renderer with directional beam overlays.
 - Mouse controls:
   - Left click reveal

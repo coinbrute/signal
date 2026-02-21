@@ -181,6 +181,12 @@ body {
   color: var(--control-text);
 }
 
+.keyboard-help {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
 .share-btn {
   border: 1px solid var(--control-border);
   background: var(--control-bg);
@@ -269,6 +275,17 @@ body {
   width: 100%;
   box-sizing: border-box;
   border-radius: 0.5rem;
+}
+
+.board-keyboard-frame {
+  width: fit-content;
+  max-width: 100%;
+  outline: none;
+  border-radius: 0.55rem;
+}
+
+.board-keyboard-frame:focus-visible {
+  box-shadow: 0 0 0 2px var(--tile-hover-ring);
 }
 
 .board-canvas {

@@ -1,10 +1,10 @@
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { Board, getTile } from "../core/gridModel";
 import { checkWin, flagTile, revealTile } from "../core/gameLogic";
 import { useGameTimer } from "../hooks/useGameTimer";
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useTheme } from "../hooks/useTheme";
-import { BoardCanvas } from "./components/BoardCanvas";
+import { BoardCanvas, type TileIndex } from "./components/BoardCanvas";
 import {
   buildPuzzleShareUrl,
   calculateAccuracy,
@@ -42,6 +42,8 @@ const EMPTY_ROUND_STATS: RoundStats = {
   correctFlags: 0,
   hintsUsed: 0
 };
+
+const DEFAULT_SELECTED_TILE: TileIndex = { x: 0, y: 0 };
 
 function resolveInitialSelection(): InitialSelection {
   if (typeof window !== "undefined") {
@@ -89,6 +91,7 @@ export function GridGame() {
   const [manualCodeInput, setManualCodeInput] = useState("");
   const [puzzleLoadStatus, setPuzzleLoadStatus] = useState<PuzzleLoadStatus>("idle");
   const [puzzleLoadMessage, setPuzzleLoadMessage] = useState("");
+  const [selectedTile, setSelectedTile] = useState<TileIndex>(DEFAULT_SELECTED_TILE);
   const { theme, toggleTheme } = useTheme();
   const { soundEnabled, toggleSound, playEffect } = useSoundEffects();
   const { elapsedSeconds, resetTimer } = useGameTimer(session.board.status === "in-progress");
@@ -158,6 +161,13 @@ export function GridGame() {
   }, [puzzleCode]);
 
   useEffect(() => {
+    setSelectedTile((previous) => ({
+      x: Math.min(Math.max(0, previous.x), board.width - 1),
+      y: Math.min(Math.max(0, previous.y), board.height - 1)
+    }));
+  }, [board.height, board.width]);
+
+  useEffect(() => {
     const payload = {
       note: "origin=(0,0) top-left; +x right; +y down",
       mode: board.status,
@@ -179,6 +189,7 @@ export function GridGame() {
       difficultyScore: session.score,
       timerSeconds: elapsedSeconds,
       moves,
+      selectedTile,
       board: { width: board.width, height: board.height },
       transmitters: board.tiles
         .filter((tile) => tile.hasTransmitter)
@@ -212,6 +223,7 @@ export function GridGame() {
     moves,
     puzzleCode,
     puzzleSeed,
+    selectedTile,
     roundAccuracy,
     roundStats,
     session.attempts,
@@ -438,6 +450,53 @@ export function GridGame() {
     setPuzzleLoadMessage(`Loaded ${encodePuzzleCode(decoded)}`);
   }
 
+  function moveSelection(dx: number, dy: number): void {
+    setSelectedTile((previous) => ({
+      x: Math.min(Math.max(0, previous.x + dx), board.width - 1),
+      y: Math.min(Math.max(0, previous.y + dy), board.height - 1)
+    }));
+  }
+
+  function handleBoardKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    switch (event.key) {
+      case "ArrowUp":
+        event.preventDefault();
+        moveSelection(0, -1);
+        return;
+      case "ArrowDown":
+        event.preventDefault();
+        moveSelection(0, 1);
+        return;
+      case "ArrowLeft":
+        event.preventDefault();
+        moveSelection(-1, 0);
+        return;
+      case "ArrowRight":
+        event.preventDefault();
+        moveSelection(1, 0);
+        return;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        handleReveal(selectedTile.x, selectedTile.y);
+        return;
+      default:
+        break;
+    }
+
+    const key = event.key.toLowerCase();
+    if (key === "f") {
+      event.preventDefault();
+      handleFlag(selectedTile.x, selectedTile.y);
+    } else if (key === "h") {
+      event.preventDefault();
+      handleHint();
+    } else if (key === "r") {
+      event.preventDefault();
+      handleRestart();
+    }
+  }
+
   return (
     <main className="app-shell">
       <header className="header">
@@ -524,6 +583,9 @@ export function GridGame() {
             </span>
           ) : null}
         </div>
+        <p className="keyboard-help" id="keyboard-controls-hint" data-testid="keyboard-help">
+          Keyboard: Arrow keys move selection, Enter/Space reveal, F flag, H hint, R restart.
+        </p>
       </header>
       {playMode === "endless" ? (
         <section className="endless-row" data-testid="endless-panel">
@@ -557,7 +619,23 @@ export function GridGame() {
           </div>
         </section>
       ) : null}
-      <BoardCanvas board={board} onReveal={handleReveal} onFlag={handleFlag} />
+      <div
+        className="board-keyboard-frame"
+        data-testid="board-keyboard-frame"
+        tabIndex={0}
+        role="application"
+        aria-label="Signal board keyboard controls"
+        aria-describedby="keyboard-controls-hint"
+        onKeyDown={handleBoardKeyDown}
+      >
+        <BoardCanvas
+          board={board}
+          onReveal={handleReveal}
+          onFlag={handleFlag}
+          selectedTile={selectedTile}
+          onSelectedTileChange={setSelectedTile}
+        />
+      </div>
     </main>
   );
 }

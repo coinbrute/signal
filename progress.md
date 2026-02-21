@@ -532,3 +532,17 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm run test -- tests/ui/GridGame.test.tsx` passed (14/14 tests)
   - Playwright client validation artifacts: `output/web-game-v1-2-manual-code/`
+
+## 2026-02-21 (v1.2.0 task: keyboard controls)
+
+- Added keyboard board controls in `src/ui/GridGame.tsx`:
+  - arrow keys move selected tile
+  - `Enter` / `Space` reveal selected tile
+  - `F` flags selected tile
+  - `H` hint and `R` restart shortcuts
+- Added keyboard accessibility hints and focusable interaction frame (`board-keyboard-frame`).
+- Updated `BoardCanvas` to track and render selected tile focus ring and sync pointer interactions to selection.
+- Added keyboard tests and accessibility instruction checks in `tests/ui/GridGame.test.tsx`.
+- Validation:
+  - `npm run test -- tests/ui/GridGame.test.tsx tests/ui/components/BoardCanvas.test.tsx` passed (20/20 tests)
+  - Playwright client validation artifacts: `output/web-game-v1-2-keyboard/`

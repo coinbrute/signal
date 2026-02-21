@@ -48,7 +48,7 @@ Visual and UX stabilization for the current gameplay loop.
 
 ### Tasks
 - [x] Add manual puzzle-code input and load flow in UI.
-- [ ] Add keyboard controls and accessibility shortcuts for reveal/flag.
+- [x] Add keyboard controls and accessibility shortcuts for reveal/flag.
 - [ ] Add reduced-motion and reduced-audio preference behavior.
 - [ ] Add/extend automated tests for the above UX/accessibility flows.
 
@@ -60,5 +60,6 @@ Visual and UX stabilization for the current gameplay loop.
 ### Notes
 - Source planning docs: `docs/RELEASE_PLAN.md`, `docs/ROADMAP.md`.
 - Manual code loading completed with validation feedback and UI tests (`tests/ui/GridGame.test.tsx`).
+- Keyboard selection controls completed with Enter/Space reveal and `F` flag shortcuts.
 
 ### Completed Date

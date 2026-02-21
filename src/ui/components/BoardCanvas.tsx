@@ -29,6 +29,8 @@ export interface BoardCanvasProps {
   board: Board;
   onReveal: (x: number, y: number) => void;
   onFlag: (x: number, y: number) => void;
+  selectedTile?: TileIndex | null;
+  onSelectedTileChange?: (tile: TileIndex) => void;
   tileSize?: number;
   beamPadding?: number;
 }
@@ -225,6 +227,8 @@ export function BoardCanvas({
   board,
   onReveal,
   onFlag,
+  selectedTile = null,
+  onSelectedTileChange,
   tileSize,
   beamPadding = DEFAULT_BEAM_PADDING
 }: BoardCanvasProps) {
@@ -322,6 +326,7 @@ export function BoardCanvas({
       const top = tile.y * resolvedTileSize;
       const key = `${tile.x}-${tile.y}`;
       const isHovered = hovered?.x === tile.x && hovered?.y === tile.y;
+      const isSelected = selectedTile?.x === tile.x && selectedTile?.y === tile.y;
 
       if (tile.state === "hidden") {
         ctx.fillStyle = theme.colors.hiddenTile;
@@ -360,10 +365,10 @@ export function BoardCanvas({
         drawSafeTile(ctx, tile, left, top, resolvedTileSize, beamPadding, theme);
       }
 
-      if (isHovered) {
+      if (isHovered || isSelected) {
         const hoverInset = theme.padding.hoverInset;
-        ctx.strokeStyle = theme.colors.hoverOutline;
-        ctx.lineWidth = theme.lineWidths.hover;
+        ctx.strokeStyle = isSelected ? theme.colors.signalText : theme.colors.hoverOutline;
+        ctx.lineWidth = isSelected ? theme.lineWidths.hover + 1 : theme.lineWidths.hover;
         ctx.strokeRect(
           left + hoverInset,
           top + hoverInset,
@@ -387,7 +392,17 @@ export function BoardCanvas({
       ctx.lineTo(canvasWidth, py);
     }
     ctx.stroke();
-  }, [animationTick, beamPadding, board, canvasHeight, canvasWidth, hovered, resolvedTileSize, theme]);
+  }, [
+    animationTick,
+    beamPadding,
+    board,
+    canvasHeight,
+    canvasWidth,
+    hovered,
+    resolvedTileSize,
+    selectedTile,
+    theme
+  ]);
 
   function resolveTileFromEvent(event: MouseEvent<HTMLCanvasElement>): TileIndex | null {
     const canvas = canvasRef.current;
@@ -405,6 +420,7 @@ export function BoardCanvas({
       return;
     }
 
+    onSelectedTileChange?.(tile);
     onReveal(tile.x, tile.y);
   }
 
@@ -415,11 +431,15 @@ export function BoardCanvas({
       return;
     }
 
+    onSelectedTileChange?.(tile);
     onFlag(tile.x, tile.y);
   }
 
   function handleMouseMove(event: MouseEvent<HTMLCanvasElement>): void {
     const tile = resolveTileFromEvent(event);
+    if (tile) {
+      onSelectedTileChange?.(tile);
+    }
     setHovered((previous) => {
       if (!tile && !previous) {
         return previous;

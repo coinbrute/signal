@@ -12,6 +12,10 @@ type GameState = {
   seed: number;
   endlessRound: number;
   endlessScore: number;
+  selectedTile: {
+    x: number;
+    y: number;
+  };
   roundStats: {
     safeReveals: number;
     flagPlacements: number;
@@ -49,6 +53,10 @@ function getBoardCanvas(): HTMLCanvasElement {
   return screen.getByTestId("board-canvas") as HTMLCanvasElement;
 }
 
+function getBoardKeyboardFrame(): HTMLElement {
+  return screen.getByTestId("board-keyboard-frame");
+}
+
 function clickCanvasTile(x: number, y: number): void {
   const canvas = getBoardCanvas();
   const state = getGameState();
@@ -67,6 +75,25 @@ function flagCanvasTile(x: number, y: number): void {
     clientX: x * tileSize + tileSize / 2,
     clientY: y * tileSize + tileSize / 2
   });
+}
+
+function moveKeyboardSelectionTo(targetX: number, targetY: number): void {
+  const frame = getBoardKeyboardFrame();
+  fireEvent.focus(frame);
+  const state = getGameState();
+
+  for (let x = state.selectedTile.x; x < targetX; x += 1) {
+    fireEvent.keyDown(frame, { key: "ArrowRight" });
+  }
+  for (let x = state.selectedTile.x; x > targetX; x -= 1) {
+    fireEvent.keyDown(frame, { key: "ArrowLeft" });
+  }
+  for (let y = state.selectedTile.y; y < targetY; y += 1) {
+    fireEvent.keyDown(frame, { key: "ArrowDown" });
+  }
+  for (let y = state.selectedTile.y; y > targetY; y -= 1) {
+    fireEvent.keyDown(frame, { key: "ArrowUp" });
+  }
 }
 
 describe("GridGame", () => {
@@ -106,6 +133,43 @@ describe("GridGame", () => {
     });
 
     expect(screen.getByTestId("status-text")).toHaveTextContent("In Progress");
+  });
+
+  it("supports keyboard reveal and flag shortcuts", async () => {
+    render(<GridGame />);
+    const state = await waitForGameState();
+    const frame = getBoardKeyboardFrame();
+    const transmitterKeys = new Set(state.transmitters.map((value) => `${value.x},${value.y}`));
+    const safeTile = state.tiles.find((tile) => !transmitterKeys.has(`${tile.x},${tile.y}`));
+    expect(safeTile).toBeDefined();
+
+    moveKeyboardSelectionTo(safeTile!.x, safeTile!.y);
+    fireEvent.keyDown(frame, { key: "Enter" });
+
+    await waitFor(() => {
+      const next = getGameState();
+      const tile = next.tiles.find((value) => value.x === safeTile!.x && value.y === safeTile!.y);
+      expect(tile?.state).toBe("revealed");
+    });
+
+    const hiddenSafeTile = getGameState().tiles.find(
+      (tile) =>
+        tile.state === "hidden" &&
+        !transmitterKeys.has(`${tile.x},${tile.y}`) &&
+        (tile.x !== safeTile!.x || tile.y !== safeTile!.y)
+    );
+    expect(hiddenSafeTile).toBeDefined();
+
+    moveKeyboardSelectionTo(hiddenSafeTile!.x, hiddenSafeTile!.y);
+    fireEvent.keyDown(frame, { key: "f" });
+
+    await waitFor(() => {
+      const next = getGameState();
+      const tile = next.tiles.find(
+        (value) => value.x === hiddenSafeTile!.x && value.y === hiddenSafeTile!.y
+      );
+      expect(tile?.state).toBe("flagged");
+    });
   });
 
   it("shows timer and tracks move counter", async () => {
@@ -295,5 +359,13 @@ describe("GridGame", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("night");
     expect(screen.getByTestId("theme-toggle-btn")).toHaveTextContent("Theme: Night");
     expect(screen.getByTestId("sound-toggle-btn")).toHaveTextContent("Sound: Off");
+  });
+
+  it("renders keyboard accessibility instructions", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    expect(screen.getByTestId("keyboard-help")).toHaveTextContent("Arrow keys move selection");
+    expect(getBoardKeyboardFrame()).toHaveAttribute("aria-describedby", "keyboard-controls-hint");
   });
 });

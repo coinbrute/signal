@@ -168,3 +168,9 @@
 - Added UI tests for manual code load behavior:
   - successful in-app code load updates difficulty/seed
   - invalid code shows explicit validation feedback and preserves current puzzle state
+- Added keyboard interaction layer for canvas gameplay:
+  - board selection cursor with arrow-key navigation
+  - keyboard reveal shortcuts (`Enter` / `Space`)
+  - keyboard flag shortcut (`F`) and utility shortcuts (`H`, `R`)
+  - dedicated accessibility instruction copy and aria wiring for keyboard play
+- Added UI tests for keyboard interactions and keyboard-help accessibility hints.

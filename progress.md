@@ -349,3 +349,32 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
   - `npm run bench` passed (2/2 benchmark tests)
   - `npm run lint` passed
   - `npm run build` passed
+
+## 2026-02-21 (directional contributions)
+
+- Created branch `codex/feature/directional-contributions`.
+- Extended core grid model:
+  - added `DirectionalContributions` type
+  - added `tile.contrib` (`n/s/e/w`) to every tile
+  - initialized `contrib` to zero in `createEmptyBoard(...)`
+- Updated signal propagation in `src/core/signalEngine.ts`:
+  - reset `signalCount` and `contrib` on every recompute
+  - increment both `signalCount` and directional contribution key during ray traversal
+  - mapped contribution keys by relative transmitter position:
+    - north ray updates `s`
+    - south ray updates `n`
+    - east ray updates `w`
+    - west ray updates `e`
+- Added/updated tests:
+  - `tests/core/gridModel.test.ts` updated for new `contrib` field
+  - `tests/core/signalEngine.test.ts` added directional decomposition coverage:
+    - single transmitter direction checks
+    - aligned transmitter stacking from one side
+    - opposite-side contributions on same tile
+    - non-transmitter `sum(contrib) === signalCount` invariant
+- Added `docs/RENDERING_SPEC.md` describing directional semantics and rendering guidance.
+- Updated `ARCHITECTURE.md` with the directional-contribution data model and algorithm details.
+- Validation:
+  - `npm test -- tests/core/gridModel.test.ts tests/core/signalEngine.test.ts` passed (12/12 tests)
+  - `npm test` passed (58/58 tests)
+  - `npm run lint` passed

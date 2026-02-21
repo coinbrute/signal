@@ -113,3 +113,15 @@
   - theme hook behavior
   - sound-effects hook behavior
   - UI theme/sound toggle integration
+- Added directional contribution tracking in the core signal engine:
+  - `tile.contrib.n`
+  - `tile.contrib.s`
+  - `tile.contrib.e`
+  - `tile.contrib.w`
+  - deterministic reset/recompute behavior in `computeSignals(board)`
+- Added directional contribution test coverage for:
+  - single-transmitter directional decomposition
+  - stacked aligned transmitter contributions
+  - opposite-side dual contributions
+  - directional-sum consistency with `signalCount`
+- Added `docs/RENDERING_SPEC.md` describing directional signal semantics and UI consumption guidelines.

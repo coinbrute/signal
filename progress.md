@@ -230,3 +230,35 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (37/37 tests)
   - `npm run lint` passed
+
+## 2026-02-21 (seeds + share codes)
+
+- Created branch `codex/feature/seeds`.
+- Added seeded RNG utilities in `src/core/rng.ts`:
+  - `createSeededRng(seed)`
+  - `normalizeSeed(seed)`
+- Refactored generator to consume shared RNG utility (keeps deterministic seeded behavior centralized).
+- Added puzzle-session orchestration in `src/game/puzzleFactory.ts`:
+  - `createPuzzleSession(difficulty, seed)`
+  - strict/relaxed generation fallback preserved
+- Added shareable puzzle code module in `src/game/puzzleCode.ts`:
+  - versioned code format `S1-<difficulty>-<seedBase36>`
+  - URL helpers for `?p=<code>` read/write
+- Updated `GridGame` to:
+  - initialize from URL code when present
+  - keep URL puzzle code in sync with current state
+  - use explicit puzzle seed state
+  - increment seed on restart for deterministic next puzzle
+  - expose `seed`, `puzzleCode`, and `shareUrl` in `render_game_to_text`
+  - add `Copy Link` button with copied/error status messaging
+- Added tests:
+  - `tests/game/puzzleFactory.test.ts` for same-seed deterministic session output
+  - `tests/game/puzzleCode.test.ts` for code and URL round-trips
+  - `tests/ui/GridGame.test.tsx` coverage for URL-load and copy-link behavior
+- Browser validation:
+  - ran `scripts_web_game_playwright_client.js`
+  - artifacts in `output/web-game-seeds/` (`shot-0.png`, `state-0.json`)
+  - verified share code rendered and state payload includes seed/code/link fields
+- Validation:
+  - `npm test` passed (43/43 tests)
+  - `npm run lint` passed

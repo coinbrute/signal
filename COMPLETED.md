@@ -71,3 +71,13 @@
   - difficulty preset configuration validity and progression
   - UI behavior with dynamic board sizing under difficulty changes
 - Ran Playwright browser validation using the web-game client and verified state/screenshot output.
+- Added seeded puzzle orchestration and sharing:
+  - centralized seeded RNG utility (`createSeededRng`, `normalizeSeed`)
+  - game-level puzzle session factory (`createPuzzleSession`)
+  - versioned shareable puzzle codes (`S1-<difficulty>-<seedBase36>`)
+  - URL query integration for loading/syncing puzzle state (`?p=<code>`)
+  - `Copy Link` UI action with success/error feedback
+- Added automated tests for:
+  - puzzle-code encode/decode + URL parse behavior
+  - deterministic same-seed puzzle session generation
+  - UI URL-load and copy-link behavior

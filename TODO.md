@@ -25,5 +25,6 @@
 - [ ] Move UI state into Zustand store.
 - [ ] Tune preset constraints for stricter hard/expert deduction depth targets.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.
+- [ ] Add manual puzzle-code input for direct load without URL editing.
 - [ ] Optimize solver with constraint propagation/pruning beyond brute force.
 - [ ] Add keyboard controls and accessibility shortcuts for reveal/flag interactions.

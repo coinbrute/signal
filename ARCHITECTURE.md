@@ -19,6 +19,8 @@
     - `createEmptyBoard(width, height)`
     - `getTile(board, x, y)`
     - `setTile(board, tile)`
+    - `createSeededRng(seed)`
+    - `normalizeSeed(seed)`
   - Gameplay APIs:
     - `revealTile(board, x, y)`
     - `flagTile(board, x, y)`
@@ -29,6 +31,13 @@
   - Difficulty preset registry:
     - `DIFFICULTY_PRESETS`
     - `DIFFICULTY_PRESET_ORDER`
+  - Puzzle seed orchestration:
+    - `createPuzzleSession(difficulty, seed)`
+  - Puzzle code codec:
+    - `encodePuzzleCode({ difficulty, seed })`
+    - `decodePuzzleCode(code)`
+    - `buildPuzzleShareUrl(baseUrl, payload)`
+    - `readPuzzleCodeFromUrl(url)`
 - `src/generator`
   - Puzzle generation by difficulty and seed.
   - Current v2 APIs:
@@ -44,7 +53,7 @@
   - App-level state management (planned: Zustand).
 - `src/ui`
   - React components and rendering layer.
-  - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart loop.
+  - Current baseline: `GridGame` div-grid implementation for reveal/flag/restart/share loop.
 - `src/hooks`
   - Reusable React hooks for controls, timing, and state bindings.
   - `useGameTimer(active)` for deterministic UI timer state with explicit reset action.
@@ -119,9 +128,30 @@
   - fallback pass: relax strict constraints if strict generation fails within attempt budget
 - Runtime diagnostics exposed through `window.render_game_to_text`:
   - selected difficulty key
+  - selected seed and puzzle code
   - target deduction depth
   - generator attempts
   - computed difficulty score
+
+## Puzzle Seeds & Share Codes
+
+- Seed flow:
+  - each puzzle session is generated from an explicit `seed` + difficulty preset
+  - seed values are normalized as unsigned 32-bit integers
+  - restart increments the seed (`seed + 1`) to produce the next deterministic puzzle
+- Seeded RNG:
+  - implemented in `src/core/rng.ts`
+  - reused by generator candidate selection for deterministic transmitter placement order
+- Share code format:
+  - versioned string: `S1-<difficulty>-<seedBase36>`
+  - example: `S1-easy-XD`
+- URL integration:
+  - puzzle code is stored in query param `p`
+  - app bootstraps from URL code when present
+  - app keeps URL synchronized with current seed/difficulty via `history.replaceState`
+- Share UX:
+  - `Copy Link` button copies the fully qualified URL with current puzzle code
+  - UI reports copy success or clipboard-unavailable status
 
 ## Signal Propagation Algorithm
 
@@ -211,4 +241,6 @@ Seeded generation remains deterministic for accepted board + puzzle + difficulty
 - Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.
 - UI tests for component behavior and player interactions.
 - Difficulty preset tests validate config bounds and scaling order.
+- Puzzle code tests validate round-trip encode/decode and URL parsing.
+- Puzzle session tests validate deterministic board generation for the same seed.
 - End-to-end checks after gameplay loop integration.

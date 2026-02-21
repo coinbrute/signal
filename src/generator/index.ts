@@ -1,1 +1,1 @@
-export {};
+export { generateBoard } from "./boardGenerator";

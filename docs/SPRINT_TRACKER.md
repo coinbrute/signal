@@ -1,0 +1,64 @@
+# SPRINT_TRACKER
+
+Use this tracker for sprint-level execution and completion logging. Add one entry per sprint/release increment.
+
+## Status Legend
+
+- `Planned`
+- `In Progress`
+- `Blocked`
+- `Completed`
+
+## Entry Template
+
+### Release Version
+`vX.Y.Z`
+
+### Sprint Goal
+Short statement of what this sprint is expected to deliver.
+
+### Tasks
+- [ ] Task 1
+- [ ] Task 2
+- [ ] Task 3
+
+### Status
+`Planned | In Progress | Blocked | Completed`
+
+### Owner (optional)
+`Name or team`
+
+### Notes
+- Key implementation notes
+- Dependencies / blockers
+- Verification details
+
+### Completed Date
+`YYYY-MM-DD` (required when status is `Completed`)
+
+---
+
+## Current Tracking
+
+### Release Version
+`v1.2.0`
+
+### Sprint Goal
+Visual and UX stabilization for the current gameplay loop.
+
+### Tasks
+- [ ] Add manual puzzle-code input and load flow in UI.
+- [ ] Add keyboard controls and accessibility shortcuts for reveal/flag.
+- [ ] Add reduced-motion and reduced-audio preference behavior.
+- [ ] Add/extend automated tests for the above UX/accessibility flows.
+
+### Status
+`Planned`
+
+### Owner (optional)
+
+### Notes
+- Source planning docs: `docs/RELEASE_PLAN.md`, `docs/ROADMAP.md`.
+
+### Completed Date
+

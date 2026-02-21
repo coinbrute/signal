@@ -26,6 +26,9 @@
   - Signal propagation, reveal/flag logic, win/loss checks.
 - `src/game`
   - Session orchestration and game flow coordination.
+  - Difficulty preset registry:
+    - `DIFFICULTY_PRESETS`
+    - `DIFFICULTY_PRESET_ORDER`
 - `src/generator`
   - Puzzle generation by difficulty and seed.
   - Current v2 APIs:
@@ -95,6 +98,31 @@
 - Move counter:
   - increments for reveal/flag actions that change board-visible state.
 
+## Difficulty Presets
+
+- Presets are centralized in `src/game/difficultyPresets.ts`:
+  - `easy`
+  - `medium`
+  - `hard`
+  - `expert`
+- Each preset defines:
+  - `width` / `height`
+  - `transmitters`
+  - `deductionDepth`
+  - `requireNoGuess`
+  - `maxAttempts`
+- `GridGame` owns the selected preset key and re-generates board sessions when:
+  - difficulty changes
+  - player presses restart
+- Generation strategy:
+  - strict pass: enforce full preset constraints (`requireNoGuess`, `minDeductionDepth`)
+  - fallback pass: relax strict constraints if strict generation fails within attempt budget
+- Runtime diagnostics exposed through `window.render_game_to_text`:
+  - selected difficulty key
+  - target deduction depth
+  - generator attempts
+  - computed difficulty score
+
 ## Signal Propagation Algorithm
 
 The core signal engine is intentionally deterministic and immutable:
@@ -134,6 +162,7 @@ Given the same board state and transmitter positions, output signal counts are a
      - `deductionSteps`
      - `branchingFactor`
      - `requiresGuess`
+   - Rejects candidate when `difficulty.deductionSteps < minDeductionDepth`.
    - Rejects candidate if `requireNoGuess` is enabled and `requiresGuess` is true.
 4. Accepts and returns first valid candidate.
 
@@ -181,4 +210,5 @@ Seeded generation remains deterministic for accepted board + puzzle + difficulty
 - Generator tests cover count correctness, signal validity, reproducibility, and uniqueness validation.
 - Solver tests cover unique/ambiguous known boards, blocker effects, and fixed flagged constraints.
 - UI tests for component behavior and player interactions.
+- Difficulty preset tests validate config bounds and scaling order.
 - End-to-end checks after gameplay loop integration.

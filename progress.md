@@ -206,3 +206,27 @@ Original prompt: Build SIGNAL as a production-quality TypeScript puzzle game wit
 - Validation:
   - `npm test` passed (32/32 tests).
   - `npm run lint` passed.
+
+## 2026-02-21 (difficulty presets)
+
+- Created branch `codex/feature/difficulty`.
+- Added `src/game/difficultyPresets.ts` with ordered difficulty tiers:
+  - easy, medium, hard, expert
+  - width/height, transmitter count, deduction depth, no-guess policy, maxAttempts
+- Extended generator options in `src/generator/boardGenerator.ts`:
+  - added `minDeductionDepth`
+  - candidate rejection if scored deduction depth is below threshold
+- Updated `GridGame` to:
+  - add difficulty selector UI
+  - regenerate board by selected preset
+  - include generation metadata in `render_game_to_text`
+- Added tests:
+  - `tests/game/difficultyPresets.test.ts` for config validity/scaling policy
+  - hardened `tests/ui/GridGame.test.tsx` for dynamic board and selector behavior
+- Browser validation:
+  - ran `scripts_web_game_playwright_client.js`
+  - artifacts in `output/web-game-difficulty/` (`shot-0.png`, `state-0.json`)
+  - no runtime error artifact emitted
+- Validation:
+  - `npm test` passed (37/37 tests)
+  - `npm run lint` passed

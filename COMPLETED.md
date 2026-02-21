@@ -58,3 +58,16 @@
   - timer display
   - move counter
 - Added timer logic tests for active ticking, pause behavior, and reset behavior.
+
+## 2026-02-21
+
+- Added difficulty preset system:
+  - `Easy`, `Medium`, `Hard`, `Expert`
+  - preset variables for grid size, transmitter count, deduction depth, no-guess policy, and generation attempts
+- Extended generator options with `minDeductionDepth` and integrated constraint filtering in candidate acceptance.
+- Updated `GridGame` to support in-UI difficulty selection and preset-based board regeneration.
+- Exposed preset and generation metadata in `window.render_game_to_text` for deterministic test introspection.
+- Added automated tests for:
+  - difficulty preset configuration validity and progression
+  - UI behavior with dynamic board sizing under difficulty changes
+- Ran Playwright browser validation using the web-game client and verified state/screenshot output.

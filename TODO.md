@@ -9,7 +9,7 @@
 - [x] 5. Puzzle generator (v2 unique-solution validated)
 - [x] 6. Solver for puzzle validation (v1 brute force)
 - [ ] 7. UI (React + Canvas 2D + state store)
-- [ ] 8. Difficulty scaling system
+- [x] 8. Difficulty scaling system (v1 preset tiers + selector)
 - [ ] 9. Leaderboard-ready architecture (local abstractions, no backend yet)
 
 ## Immediate Next Tasks
@@ -23,6 +23,7 @@
 - [ ] Expand automated tests for advanced reveal interactions (chording/auto-clear).
 - [ ] Replace div-grid renderer with Canvas 2D implementation.
 - [ ] Move UI state into Zustand store.
+- [ ] Tune preset constraints for stricter hard/expert deduction depth targets.
 - [ ] Add stronger no-guess heuristics and richer difficulty tiers to generator scoring.
 - [ ] Optimize solver with constraint propagation/pruning beyond brute force.
 - [ ] Add keyboard controls and accessibility shortcuts for reveal/flag interactions.

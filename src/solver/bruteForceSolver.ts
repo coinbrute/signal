@@ -1,10 +1,15 @@
 import { Board } from "../core/gridModel";
-import { computeSignals, placeTransmitters, Position } from "../core/signalEngine";
+import { Position } from "../core/signalEngine";
 
 type SolverConstraint = {
   x: number;
   y: number;
   expectedSignalCount: number;
+};
+
+type CandidateContribution = {
+  position: Position;
+  constraintIndexes: number[];
 };
 
 function normalizePositions(positions: Position[]): Position[] {
@@ -32,13 +37,17 @@ function collectConstraints(board: Board): SolverConstraint[] {
     }));
 }
 
+function toIndex(board: Board, x: number, y: number): number {
+  return y * board.width + x;
+}
+
 function isCandidateTile(board: Board, x: number, y: number): boolean {
-  const tile = board.tiles[y * board.width + x];
+  const tile = board.tiles[toIndex(board, x, y)];
   return tile.state === "hidden" && !tile.isBlocker;
 }
 
 function isFixedTransmitterTile(board: Board, x: number, y: number): boolean {
-  const tile = board.tiles[y * board.width + x];
+  const tile = board.tiles[toIndex(board, x, y)];
   return tile.state === "flagged" && !tile.isBlocker;
 }
 
@@ -54,14 +63,104 @@ function validateConstraintBoard(board: Board): boolean {
   return true;
 }
 
-function constraintsSatisfied(board: Board, constraints: SolverConstraint[]): boolean {
-  for (const constraint of constraints) {
-    const tile = board.tiles[constraint.y * board.width + constraint.x];
-    if (tile.signalCount !== constraint.expectedSignalCount) {
-      return false;
+function isPathClear(
+  board: Board,
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number
+): boolean {
+  if (fromX === toX) {
+    const step = toY > fromY ? 1 : -1;
+    for (let y = fromY + step; y !== toY; y += step) {
+      if (board.tiles[toIndex(board, fromX, y)].isBlocker) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  if (fromY === toY) {
+    const step = toX > fromX ? 1 : -1;
+    for (let x = fromX + step; x !== toX; x += step) {
+      if (board.tiles[toIndex(board, x, fromY)].isBlocker) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  return false;
+}
+
+function transmitterContributes(board: Board, transmitter: Position, constraint: SolverConstraint): boolean {
+  if (transmitter.x === constraint.x && transmitter.y === constraint.y) {
+    return false;
+  }
+
+  if (transmitter.x !== constraint.x && transmitter.y !== constraint.y) {
+    return false;
+  }
+
+  return isPathClear(board, transmitter.x, transmitter.y, constraint.x, constraint.y);
+}
+
+function buildCandidateContributions(
+  board: Board,
+  candidates: Position[],
+  constraints: SolverConstraint[]
+): CandidateContribution[] {
+  const contributions = candidates.map((position) => {
+    const constraintIndexes: number[] = [];
+
+    for (let index = 0; index < constraints.length; index += 1) {
+      if (transmitterContributes(board, position, constraints[index])) {
+        constraintIndexes.push(index);
+      }
+    }
+
+    return {
+      position,
+      constraintIndexes
+    };
+  });
+
+  // High-impact candidates first improves pruning depth on hard branches.
+  contributions.sort((a, b) => {
+    if (b.constraintIndexes.length !== a.constraintIndexes.length) {
+      return b.constraintIndexes.length - a.constraintIndexes.length;
+    }
+    if (a.position.y === b.position.y) {
+      return a.position.x - b.position.x;
+    }
+    return a.position.y - b.position.y;
+  });
+
+  return contributions;
+}
+
+function buildRemainingPotential(
+  contributions: CandidateContribution[],
+  constraintCount: number
+): number[][] {
+  const remainingPotential: number[][] = Array.from({ length: contributions.length + 1 }, () =>
+    Array.from({ length: constraintCount }, () => 0)
+  );
+
+  for (let index = contributions.length - 1; index >= 0; index -= 1) {
+    const nextCounts = remainingPotential[index + 1];
+    const currentCounts = remainingPotential[index];
+
+    for (let constraintIndex = 0; constraintIndex < constraintCount; constraintIndex += 1) {
+      currentCounts[constraintIndex] = nextCounts[constraintIndex];
+    }
+
+    for (const constraintIndex of contributions[index].constraintIndexes) {
+      currentCounts[constraintIndex] += 1;
     }
   }
-  return true;
+
+  return remainingPotential;
 }
 
 function searchSolutions(board: Board, maxSolutions: number): Position[][] {
@@ -72,9 +171,6 @@ function searchSolutions(board: Board, maxSolutions: number): Position[][] {
   const constraints = collectConstraints(board);
   const fixedTransmitters: Position[] = [];
   const candidateTiles: Position[] = [];
-  const solutions: Position[][] = [];
-  const seen = new Set<string>();
-  const selected: Position[] = [];
 
   for (let y = 0; y < board.height; y += 1) {
     for (let x = 0; x < board.width; x += 1) {
@@ -86,29 +182,67 @@ function searchSolutions(board: Board, maxSolutions: number): Position[][] {
     }
   }
 
-  function evaluateSelection(): void {
-    const transmitters = normalizePositions([...fixedTransmitters, ...selected]);
-    const simulatedBoard = computeSignals(placeTransmitters(board, transmitters));
-    if (!constraintsSatisfied(simulatedBoard, constraints)) {
-      return;
-    }
+  const contributions = buildCandidateContributions(board, candidateTiles, constraints);
+  const remainingPotential = buildRemainingPotential(contributions, constraints.length);
+  const expectedCounts = constraints.map((constraint) => constraint.expectedSignalCount);
+  const currentCounts = Array.from({ length: constraints.length }, () => 0);
+  const selected: Position[] = [];
 
-    const key = keyForSolution(transmitters);
-    if (seen.has(key)) {
-      return;
+  for (const transmitter of fixedTransmitters) {
+    for (let index = 0; index < constraints.length; index += 1) {
+      if (transmitterContributes(board, transmitter, constraints[index])) {
+        currentCounts[index] += 1;
+      }
     }
-
-    seen.add(key);
-    solutions.push(transmitters);
   }
+
+  for (let index = 0; index < constraints.length; index += 1) {
+    if (currentCounts[index] > expectedCounts[index]) {
+      return [];
+    }
+  }
+
+  function constraintsCanStillBeMet(index: number): boolean {
+    for (let constraintIndex = 0; constraintIndex < constraints.length; constraintIndex += 1) {
+      const observedCount = currentCounts[constraintIndex];
+      const expectedCount = expectedCounts[constraintIndex];
+      if (observedCount > expectedCount) {
+        return false;
+      }
+
+      const potentialRemaining = remainingPotential[index][constraintIndex];
+      if (observedCount + potentialRemaining < expectedCount) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function allConstraintsMet(): boolean {
+    for (let index = 0; index < constraints.length; index += 1) {
+      if (currentCounts[index] !== expectedCounts[index]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  const solutions: Position[][] = [];
 
   function backtrack(index: number): void {
     if (solutions.length >= maxSolutions) {
       return;
     }
 
-    if (index >= candidateTiles.length) {
-      evaluateSelection();
+    if (!constraintsCanStillBeMet(index)) {
+      return;
+    }
+
+    if (index >= contributions.length) {
+      if (allConstraintsMet()) {
+        solutions.push(normalizePositions([...fixedTransmitters, ...selected]));
+      }
       return;
     }
 
@@ -118,12 +252,23 @@ function searchSolutions(board: Board, maxSolutions: number): Position[][] {
       return;
     }
 
-    selected.push(candidateTiles[index]);
+    const candidate = contributions[index];
+    for (const constraintIndex of candidate.constraintIndexes) {
+      currentCounts[constraintIndex] += 1;
+    }
+    selected.push(candidate.position);
     backtrack(index + 1);
     selected.pop();
+    for (const constraintIndex of candidate.constraintIndexes) {
+      currentCounts[constraintIndex] -= 1;
+    }
   }
 
   backtrack(0);
+
+  if (Number.isFinite(maxSolutions)) {
+    return solutions;
+  }
 
   return solutions.sort((a, b) => keyForSolution(a).localeCompare(keyForSolution(b)));
 }

@@ -32,8 +32,8 @@ function pickUniquePositions(
   const cellCount = width * height;
   const indices = Array.from({ length: cellCount }, (_, index) => index);
 
-  for (let i = indices.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
+  for (let i = 0; i < transmitterCount; i += 1) {
+    const j = i + Math.floor(random() * (cellCount - i));
     [indices[i], indices[j]] = [indices[j], indices[i]];
   }
 
@@ -83,17 +83,23 @@ function boardWithForcedDeductions(
   forcedFlags: Position[],
   forcedReveals: Position[]
 ) {
-  const forcedFlagKey = new Set(forcedFlags.map((position) => `${position.x},${position.y}`));
-  const forcedRevealKey = new Set(forcedReveals.map((position) => `${position.x},${position.y}`));
+  const forcedFlagsByIndex = new Uint8Array(board.tiles.length);
+  const forcedRevealsByIndex = new Uint8Array(board.tiles.length);
+
+  for (const position of forcedFlags) {
+    forcedFlagsByIndex[position.y * board.width + position.x] = 1;
+  }
+  for (const position of forcedReveals) {
+    forcedRevealsByIndex[position.y * board.width + position.x] = 1;
+  }
 
   return {
     ...board,
-    tiles: board.tiles.map((tile) => {
-      const key = `${tile.x},${tile.y}`;
-      if (forcedFlagKey.has(key)) {
+    tiles: board.tiles.map((tile, index) => {
+      if (forcedFlagsByIndex[index]) {
         return { ...tile, state: "flagged" as const };
       }
-      if (forcedRevealKey.has(key)) {
+      if (forcedRevealsByIndex[index]) {
         return { ...tile, state: "revealed" as const };
       }
       return tile;
@@ -101,12 +107,14 @@ function boardWithForcedDeductions(
   };
 }
 
-function countOccurrences(solutions: Position[][]): Map<string, number> {
-  const counts = new Map<string, number>();
+function countOccurrences(
+  board: ReturnType<typeof createEmptyBoard>,
+  solutions: Position[][]
+): Uint16Array {
+  const counts = new Uint16Array(board.tiles.length);
   for (const solution of solutions) {
     for (const position of solution) {
-      const key = `${position.x},${position.y}`;
-      counts.set(key, (counts.get(key) ?? 0) + 1);
+      counts[position.y * board.width + position.x] += 1;
     }
   }
   return counts;
@@ -128,7 +136,7 @@ export function scoreBoardDifficulty(puzzleBoard: ReturnType<typeof createEmptyB
     }
 
     branchingFactor = Math.max(branchingFactor, solutions.length);
-    const inclusionCounts = countOccurrences(solutions);
+    const inclusionCounts = countOccurrences(workingBoard, solutions);
     const forcedFlags: Position[] = [];
     const forcedReveals: Position[] = [];
 
@@ -137,8 +145,7 @@ export function scoreBoardDifficulty(puzzleBoard: ReturnType<typeof createEmptyB
         continue;
       }
 
-      const key = `${tile.x},${tile.y}`;
-      const presentCount = inclusionCounts.get(key) ?? 0;
+      const presentCount = inclusionCounts[tile.y * workingBoard.width + tile.x];
       if (presentCount === solutions.length) {
         forcedFlags.push({ x: tile.x, y: tile.y });
       } else if (presentCount === 0) {

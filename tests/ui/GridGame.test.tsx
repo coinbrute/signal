@@ -5,6 +5,8 @@ import { GridGame } from "../../src/ui/GridGame";
 
 type GameState = {
   playMode: string;
+  theme: string;
+  soundEnabled: boolean;
   difficulty: string;
   seed: number;
   endlessRound: number;
@@ -44,6 +46,7 @@ function tileId(x: number, y: number): string {
 describe("GridGame", () => {
   beforeEach(() => {
     window.history.replaceState({}, "", "/");
+    document.documentElement.removeAttribute("data-theme");
   });
 
   it("renders the full grid for default difficulty", async () => {
@@ -202,5 +205,20 @@ describe("GridGame", () => {
     fireEvent.click(screen.getByTestId("hint-btn"));
 
     expect(screen.getByTestId("endless-hints")).toHaveTextContent("Hints: 1");
+  });
+
+  it("toggles theme and sound controls", async () => {
+    render(<GridGame />);
+    await waitForGameState();
+
+    fireEvent.click(screen.getByTestId("theme-toggle-btn"));
+    fireEvent.click(screen.getByTestId("sound-toggle-btn"));
+
+    const state = getGameState();
+    expect(state.theme).toBe("night");
+    expect(state.soundEnabled).toBe(false);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("night");
+    expect(screen.getByTestId("theme-toggle-btn")).toHaveTextContent("Theme: Night");
+    expect(screen.getByTestId("sound-toggle-btn")).toHaveTextContent("Sound: Off");
   });
 });
